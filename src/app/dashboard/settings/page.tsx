@@ -140,6 +140,24 @@ export default function SettingsPage() {
     load();
   }
 
+  async function handleResetDemoSeed() {
+    const res = await fetch("/api/workspace", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resource: "reset-seed" }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      toast.error(json.error ?? "Reset failed");
+      return;
+    }
+    setInstituteName("Apex Scholars Academy");
+    toast.success(
+      `Demo data re-seeded (${json.counts.students} students, ${json.counts.teachers} teachers, ${json.counts.batches} batches).`
+    );
+    load();
+  }
+
   async function handleDeleteUser(id: string) {
     const res = await fetch(`/api/workspace?resource=user&id=${id}`, { method: "DELETE" });
     const json = await res.json();
@@ -306,9 +324,14 @@ export default function SettingsPage() {
                     Public signup is disabled. Create and manage logins for your own staff, teachers, and students below.
                   </p>
                 </div>
-                <Button size="sm" onClick={() => setAddUserOpen(true)}>
-                  <Plus className="h-3.5 w-3.5" /> Add User Account
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={handleResetDemoSeed}>
+                    Reset Sample Data
+                  </Button>
+                  <Button size="sm" onClick={() => setAddUserOpen(true)}>
+                    <Plus className="h-3.5 w-3.5" /> Add User Account
+                  </Button>
+                </div>
               </div>
             </Card>
 

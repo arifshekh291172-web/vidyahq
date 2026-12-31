@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { requireApiAuth } from "@/lib/auth";
-import { readDb, mutateDb, logActivity } from "@/lib/db";
+import { readDb, mutateDb, logActivity, resetDemoDatabase } from "@/lib/db";
 import {
   materialSchema,
   timetableSlotSchema,
   noticeSchema,
   messageSchema,
 } from "@/lib/validators";
-import { getCommunicationProviderStatus } from "@/lib/config";
+import { getAppMode, getCommunicationProviderStatus } from "@/lib/config";
 import { hashPassword } from "@/lib/auth";
 import { makeId, sanitizeText } from "@/lib/utils";
 
@@ -261,6 +261,29 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: outcome.error }, { status: 409 });
       }
       return NextResponse.json({ user: outcome.user }, { status: 201 });
+    }
+
+    if (resource === "reset-seed") {
+      if (user.role !== "owner") {
+        return NextResponse.json({ error: "Owner permission required" }, { status: 403 });
+      }
+      if (getAppMode() === "supabase") {
+        return NextResponse.json(
+          { error: "Demo seed reset is disabled in production Supabase mode." },
+          { status: 403 }
+        );
+      }
+      const fresh = resetDemoDatabase();
+      return NextResponse.json({
+        ok: true,
+        counts: {
+          students: fresh.students.length,
+          teachers: fresh.teachers.length,
+          batches: fresh.batches.length,
+          invoices: fresh.feeInvoices.length,
+          exams: fresh.exams.length,
+        },
+      });
     }
 
     return NextResponse.json({ error: "Unsupported resource" }, { status: 400 });
