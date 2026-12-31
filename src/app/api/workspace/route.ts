@@ -8,6 +8,7 @@ import {
   messageSchema,
 } from "@/lib/validators";
 import { getAppMode, getCommunicationProviderStatus } from "@/lib/config";
+import { buildBroadcastEmail, sendEmail } from "@/lib/email";
 import { hashPassword } from "@/lib/auth";
 import { makeId, sanitizeText } from "@/lib/utils";
 
@@ -175,12 +176,49 @@ export async function POST(req: Request) {
       if (user.role === "student") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       const parsed = messageSchema.safeParse(body);
       if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message }, { status: 400 });
-      const providers = getCommunicationProviderStatus();
-      const usesExternal = parsed.data.channels.some((c) => c !== "in_app");
-      const externalReady =
-        (!parsed.data.channels.includes("email") || providers.email) &&
-        (!parsed.data.channels.includes("sms") || providers.sms) &&
-        (!parsed.data.channels.includes("whatsapp") || providers.whatsapp);
+
+      let deliveryStatus: "delivered" | "failed" | "partial" = "delivered";
+      let deliveryError: string | undefined;
+      let sentCount = 0;
+      let messageId: string | undefined;
+
+      if (parsed.data.channels.includes("email")) {
+        const snapshot = readDb();
+        let recipientEmails: string[] = [];
+        if (parsed.data.audience === "students") {
+          recipientEmails = snapshot.students.map((s) => s.email);
+        } else if (parsed.data.audience === "parents") {
+          recipientEmails = snapshot.students.map((s) => s.parentEmail).filter(Boolean);
+        } else if (parsed.data.audience === "teachers") {
+          recipientEmails = snapshot.teachers.map((t) => t.email);
+        } else {
+          recipientEmails = [
+            ...snapshot.students.map((s) => s.email),
+            ...snapshot.teachers.map((t) => t.email),
+          ];
+        }
+        const uniqueRecipients = [...new Set(recipientEmails.map((e) => e.trim().toLowerCase()).filter((e) => e.includes("@")))];
+        if (uniqueRecipients.length === 0) {
+          deliveryStatus = "failed";
+          deliveryError = "No valid recipient email addresses found for this audience.";
+        } else {
+          const tpl = buildBroadcastEmail(
+            snapshot.institute.name,
+            sanitizeText(parsed.data.subject),
+            sanitizeText(parsed.data.body),
+            user.name
+          );
+          const sent = await sendEmail({ to: uniqueRecipients, ...tpl });
+          if (sent.ok) {
+            deliveryStatus = "delivered";
+            sentCount = sent.accepted?.length ?? uniqueRecipients.length;
+            messageId = sent.messageId;
+          } else {
+            deliveryStatus = "failed";
+            deliveryError = sent.error ?? "Email provider rejected the broadcast.";
+          }
+        }
+      }
 
       const created = mutateDb((db) => {
         const msg = {
@@ -190,9 +228,10 @@ export async function POST(req: Request) {
           subject: sanitizeText(parsed.data.subject),
           body: sanitizeText(parsed.data.body),
           recipientLabel: sanitizeText(parsed.data.recipientLabel),
-          deliveryStatus: (usesExternal && !externalReady ? "preview_only" : "delivered") as
-            | "delivered"
-            | "preview_only",
+          deliveryStatus,
+          deliveryError,
+          sentCount,
+          messageId,
           read: false,
           sentBy: user.name,
           sentAt: new Date().toISOString(),
@@ -200,6 +239,12 @@ export async function POST(req: Request) {
         db.messages.unshift(msg);
         return msg;
       });
+      if (deliveryStatus === "failed") {
+        return NextResponse.json(
+          { error: deliveryError ?? "Email delivery failed.", message: created },
+          { status: 502 }
+        );
+      }
       return NextResponse.json({ message: created }, { status: 201 });
     }
 

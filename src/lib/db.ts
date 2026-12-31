@@ -39,6 +39,7 @@ export function readDb(): DatabaseState {
       const raw = fs.readFileSync(DB_FILE, "utf8");
       const parsed = JSON.parse(raw) as DatabaseState;
       if (parsed && parsed.institute && Array.isArray(parsed.students)) {
+        parsed.authTokens ??= [];
         memoryCache = parsed;
         return memoryCache;
       }

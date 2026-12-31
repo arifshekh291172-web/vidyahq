@@ -11,6 +11,9 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: [
           "/",
+          "/tools",
+          "/guides",
+          "/guides/",
           "/login",
           "/ads.txt",
           "/google30dd34e798d48329.html",

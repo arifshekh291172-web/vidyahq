@@ -1,0 +1,367 @@
+import crypto from "node:crypto";
+import nodemailer from "nodemailer";
+
+export type EmailProviderName = "resend" | "smtp" | "none";
+
+export interface EmailProviderStatus {
+  configured: boolean;
+  provider: EmailProviderName;
+  from: string;
+  host?: string;
+  port?: number;
+  missingKeys: string[];
+}
+
+export interface SendEmailInput {
+  to: string | string[];
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+}
+
+export interface SendEmailResult {
+  ok: boolean;
+  provider: EmailProviderName;
+  messageId?: string;
+  accepted?: string[];
+  error?: string;
+}
+
+export function hashAuthToken(raw: string): string {
+  return crypto.createHash("sha256").update(raw).digest("hex");
+}
+
+export function generateSecureToken(): string {
+  return crypto.randomBytes(32).toString("hex");
+}
+
+export function generateSixDigitOtp(): string {
+  return String(crypto.randomInt(100000, 1000000));
+}
+
+export function getAppBaseUrl(): string {
+  return (
+    process.env.NEXT_PUBLIC_APP_URL ??
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://vidyahq.onrender.com")
+  ).replace(/\/$/, "");
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+export function getEmailProviderStatus(): EmailProviderStatus {
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpPort = Number(process.env.SMTP_PORT || 465);
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const envFrom = process.env.EMAIL_FROM?.trim();
+
+  if (resendKey) {
+    return {
+      configured: true,
+      provider: "resend",
+      from: envFrom || "VidyaHQ <onboarding@resend.dev>",
+      missingKeys: [],
+    };
+  }
+
+  if (smtpHost && smtpUser && smtpPass) {
+    return {
+      configured: true,
+      provider: "smtp",
+      from: envFrom || smtpUser,
+      host: smtpHost,
+      port: Number.isFinite(smtpPort) ? smtpPort : 465,
+      missingKeys: [],
+    };
+  }
+
+  return {
+    configured: false,
+    provider: "none",
+    from: envFrom || "",
+    missingKeys: [
+      "Either RESEND_API_KEY + EMAIL_FROM",
+      "Or SMTP_HOST + SMTP_PORT + SMTP_USER + SMTP_PASS",
+    ],
+  };
+}
+
+function createSmtpTransport() {
+  const host = process.env.SMTP_HOST?.trim();
+  const port = Number(process.env.SMTP_PORT || 465);
+  const secure =
+    process.env.SMTP_SECURE !== undefined
+      ? process.env.SMTP_SECURE === "true"
+      : port === 465;
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.trim();
+
+  if (!host || !user || !pass) {
+    throw new Error("SMTP_HOST, SMTP_USER, and SMTP_PASS must all be set.");
+  }
+
+  return nodemailer.createTransport({
+    host,
+    port: Number.isFinite(port) ? port : 465,
+    secure,
+    auth: { user, pass },
+    connectionTimeout: 12000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+  });
+}
+
+export async function verifyEmailConnection(): Promise<{
+  ok: boolean;
+  provider: EmailProviderName;
+  detail: string;
+}> {
+  const status = getEmailProviderStatus();
+  if (!status.configured) {
+    return {
+      ok: false,
+      provider: "none",
+      detail:
+        "No email provider configured. Set either RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS (e.g. Gmail App Password).",
+    };
+  }
+
+  if (status.provider === "smtp") {
+    try {
+      const transporter = createSmtpTransport();
+      await transporter.verify();
+      return {
+        ok: true,
+        provider: "smtp",
+        detail: `SMTP handshake succeeded (${status.host}:${status.port}).`,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        provider: "smtp",
+        detail: err instanceof Error ? err.message : "SMTP verification failed.",
+      };
+    }
+  }
+
+  // Resend API key reachability check via GET /domains (read-only)
+  try {
+    const res = await fetch("https://api.resend.com/domains", {
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      return {
+        ok: false,
+        provider: "resend",
+        detail: `Resend rejected API key (HTTP ${res.status}): ${text.slice(0, 180)}`,
+      };
+    }
+    return {
+      ok: true,
+      provider: "resend",
+      detail: "Resend API key verified and reachable.",
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      provider: "resend",
+      detail: err instanceof Error ? err.message : "Resend verification failed.",
+    };
+  }
+}
+
+export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
+  const status = getEmailProviderStatus();
+  const recipients = Array.isArray(input.to) ? input.to : [input.to];
+  const cleanRecipients = recipients.map((r) => r.trim().toLowerCase()).filter((r) => r.includes("@"));
+
+  if (cleanRecipients.length === 0) {
+    return { ok: false, provider: status.provider, error: "No valid recipient email address provided." };
+  }
+
+  if (!status.configured) {
+    return {
+      ok: false,
+      provider: "none",
+      error:
+        "Email service is not configured yet. Add RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS (Gmail App Password works free) in environment variables.",
+    };
+  }
+
+  if (status.provider === "resend") {
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: status.from,
+          to: cleanRecipients,
+          subject: input.subject,
+          html: input.html,
+          text: input.text,
+          ...(input.replyTo ? { reply_to: input.replyTo } : {}),
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { id?: string; message?: string; error?: { message?: string } };
+      if (!res.ok) {
+        return {
+          ok: false,
+          provider: "resend",
+          error: json.message || json.error?.message || `Resend returned HTTP ${res.status}`,
+        };
+      }
+      return {
+        ok: true,
+        provider: "resend",
+        messageId: json.id,
+        accepted: cleanRecipients,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        provider: "resend",
+        error: err instanceof Error ? err.message : "Failed to call Resend API.",
+      };
+    }
+  }
+
+  try {
+    const transporter = createSmtpTransport();
+    const info = await transporter.sendMail({
+      from: status.from,
+      to: cleanRecipients.length === 1 ? cleanRecipients[0] : undefined,
+      bcc: cleanRecipients.length > 1 ? cleanRecipients : undefined,
+      subject: input.subject,
+      text: input.text,
+      html: input.html,
+      ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+    });
+    return {
+      ok: true,
+      provider: "smtp",
+      messageId: info.messageId,
+      accepted: info.accepted.map(String),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      provider: "smtp",
+      error: err instanceof Error ? err.message : "SMTP send failed.",
+    };
+  }
+}
+
+function wrapLayout(instituteName: string, title: string, bodyHtml: string): string {
+  return `<!doctype html>
+<html>
+  <body style="margin:0;padding:24px;background:#F7F8FC;font-family:Inter,system-ui,-apple-system,sans-serif;color:#172033;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E8F1;border-radius:16px;overflow:hidden;">
+      <tr>
+        <td style="padding:20px 28px;background:linear-gradient(135deg,#635BFF,#8B5CF6);color:#FFFFFF;">
+          <strong style="font-size:16px;letter-spacing:-0.02em;">${escapeHtml(instituteName)}</strong>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px;">
+          <h1 style="margin:0 0 12px;font-size:20px;color:#172033;">${escapeHtml(title)}</h1>
+          ${bodyHtml}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:14px 28px;background:#F8F9FD;border-top:1px solid #E4E8F1;font-size:11px;color:#58637A;">
+          Sent securely by ${escapeHtml(instituteName)} · Support: 7900192766 · arifshekh291172@gmail.com
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+export function buildPasswordResetEmail(instituteName: string, name: string, resetUrl: string) {
+  const safeUrl = escapeHtml(resetUrl);
+  const html = wrapLayout(
+    instituteName,
+    "Reset your password",
+    `<p style="font-size:14px;line-height:1.6;color:#475569;">Hi ${escapeHtml(name)}, we received a request to reset your password. This link expires in <strong>30 minutes</strong> and can only be used once.</p>
+     <p style="margin:24px 0;"><a href="${safeUrl}" style="display:inline-block;padding:12px 22px;background:#635BFF;color:#FFFFFF;text-decoration:none;border-radius:10px;font-weight:600;font-size:14px;">Reset Password</a></p>
+     <p style="font-size:12px;color:#64748B;word-break:break-all;">Or copy this link: ${safeUrl}</p>
+     <p style="font-size:12px;color:#64748B;">If you did not request this, you can safely ignore this email.</p>`
+  );
+  return {
+    subject: `Reset your ${instituteName} password`,
+    html,
+    text: `Hi ${name},\n\nReset your ${instituteName} password (expires in 30 minutes):\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
+  };
+}
+
+export function buildVerifyEmail(instituteName: string, name: string, verifyUrl: string) {
+  const safeUrl = escapeHtml(verifyUrl);
+  const html = wrapLayout(
+    instituteName,
+    "Verify your email address",
+    `<p style="font-size:14px;line-height:1.6;color:#475569;">Hi ${escapeHtml(name)}, please confirm your email address to verify your institute account.</p>
+     <p style="margin:24px 0;"><a href="${safeUrl}" style="display:inline-block;padding:12px 22px;background:#16A38A;color:#FFFFFF;text-decoration:none;border-radius:10px;font-weight:600;font-size:14px;">Verify Email</a></p>
+     <p style="font-size:12px;color:#64748B;word-break:break-all;">Or copy this link: ${safeUrl}</p>`
+  );
+  return {
+    subject: `Verify your email for ${instituteName}`,
+    html,
+    text: `Hi ${name},\n\nVerify your email address for ${instituteName}:\n${verifyUrl}`,
+  };
+}
+
+export function buildOtpEmail(instituteName: string, name: string, otp: string) {
+  const html = wrapLayout(
+    instituteName,
+    "Your verification code",
+    `<p style="font-size:14px;line-height:1.6;color:#475569;">Hi ${escapeHtml(name)}, use the 6-digit code below to complete verification. It expires in <strong>10 minutes</strong>.</p>
+     <div style="margin:24px 0;padding:16px;text-align:center;background:#F1F3FA;border-radius:12px;font-family:monospace;font-size:32px;font-weight:700;letter-spacing:0.3em;color:#172033;">${escapeHtml(otp)}</div>
+     <p style="font-size:12px;color:#64748B;">Never share this code with anyone.</p>`
+  );
+  return {
+    subject: `${otp} is your ${instituteName} verification code`,
+    html,
+    text: `Hi ${name},\n\nYour ${instituteName} verification code is: ${otp}\nIt expires in 10 minutes. Never share this code.`,
+  };
+}
+
+export function buildBroadcastEmail(instituteName: string, subject: string, body: string, senderName: string) {
+  const html = wrapLayout(
+    instituteName,
+    subject,
+    `<p style="font-size:14px;line-height:1.7;color:#334155;white-space:pre-line;">${escapeHtml(body)}</p>
+     <p style="margin-top:20px;font-size:12px;color:#64748B;">— ${escapeHtml(senderName)}, ${escapeHtml(instituteName)}</p>`
+  );
+  return {
+    subject: `[${instituteName}] ${subject}`,
+    html,
+    text: `${subject}\n\n${body}\n\n— ${senderName}, ${instituteName}`,
+  };
+}
+
+export function buildTestEmail(instituteName: string, provider: EmailProviderName) {
+  const html = wrapLayout(
+    instituteName,
+    "Email delivery is working!",
+    `<p style="font-size:14px;line-height:1.6;color:#334155;">This is a live test email sent from <strong>${escapeHtml(instituteName)}</strong> using provider <code>${escapeHtml(provider)}</code>.</p>
+     <p style="font-size:12px;color:#64748B;">Password resets, email verification, OTPs, and parent notifications will use this exact transport.</p>`
+  );
+  return {
+    subject: `[Test] Live email check — ${instituteName}`,
+    html,
+    text: `Live email test succeeded from ${instituteName} via ${provider}.`,
+  };
+}

@@ -16,13 +16,56 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_APP_URL ?? "https://vidyahq.onrender.com"
+).replace(/\/$/, "");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "VidyaHQ — Smarter Institute Management. Better Learning Outcomes.",
+    default: "VidyaHQ — Institute Portal, Free Student Calculators & Study Guides",
     template: "%s | VidyaHQ",
   },
   description:
-    "Unified Education Institute Management SaaS platform for coaching institutes, schools, and academies. Manage students, attendance, fees, teachers, exams, and analytics.",
+    "Smart Education Institute Portal with free student calculators (Percentage, 75% Attendance Target, CGPA Converter, Exam Countdown) and study guides for JEE, NEET, and Board exams.",
+  keywords: [
+    "VidyaHQ",
+    "institute management portal",
+    "free student calculators",
+    "75 percent attendance calculator",
+    "CGPA to percentage converter",
+    "percentage calculator for students",
+    "exam countdown planner",
+    "study guides India",
+  ],
+  authors: [{ name: "Arif Shekh", url: SITE_URL }],
+  creator: "Arif Shekh",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: SITE_URL,
+    siteName: "VidyaHQ",
+    title: "VidyaHQ — Institute Portal & Free Student Tools",
+    description:
+      "Manage institute operations cleanly and use free instant student calculators & exam preparation guides — no login required for tools.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VidyaHQ — Institute Portal & Free Student Tools",
+    description:
+      "Free Percentage, 75% Attendance, CGPA, and Exam Countdown calculators plus study guides.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
 
 export const viewport: Viewport = {

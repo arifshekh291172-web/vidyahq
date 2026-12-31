@@ -39,6 +39,10 @@ export default function SettingsPage() {
     password: "",
     role: "teacher" as UserRole,
   });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [emailDiag, setEmailDiag] = React.useState<any>(null);
+  const [diagTo, setDiagTo] = React.useState("arifshekh291172@gmail.com");
+  const [diagBusy, setDiagBusy] = React.useState(false);
 
   const load = React.useCallback(async () => {
     const res = await fetch("/api/workspace?resource=settings");
@@ -138,6 +142,41 @@ export default function SettingsPage() {
     }
     toast.success(`Account marked ${next}.`);
     load();
+  }
+
+  async function runEmailVerify() {
+    setDiagBusy(true);
+    try {
+      const res = await fetch("/api/email/diagnostics?verify=1");
+      const json = await res.json();
+      setEmailDiag(json);
+      if (json.check?.ok) toast.success(json.check.detail);
+      else toast.error(json.check?.detail ?? json.error ?? "Email check failed");
+    } finally {
+      setDiagBusy(false);
+    }
+  }
+
+  async function runEmailTest(e: React.FormEvent) {
+    e.preventDefault();
+    setDiagBusy(true);
+    try {
+      const res = await fetch("/api/email/diagnostics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ to: diagTo }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast.error(json.error ?? "Test email failed");
+        setEmailDiag({ check: { ok: false, provider: json.provider ?? "none", detail: json.error } });
+        return;
+      }
+      toast.success(json.message);
+      setEmailDiag({ check: { ok: true, provider: json.provider, detail: `Delivered (id: ${json.messageId ?? "ok"})` } });
+    } finally {
+      setDiagBusy(false);
+    }
   }
 
   async function handleResetDemoSeed() {
@@ -273,7 +312,7 @@ export default function SettingsPage() {
           </Card>
         </Tabs.Content>
 
-        <Tabs.Content value="system">
+        <Tabs.Content value="system" className="space-y-4">
           <Card>
             <CardHeader>
               <CardTitle>Appearance & Notification Preferences</CardTitle>
@@ -312,6 +351,42 @@ export default function SettingsPage() {
               </div>
             </CardContent>
           </Card>
+
+          {isOwner && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Live Email Delivery & Diagnostics</CardTitle>
+                <CardDescription>
+                  No simulated emails. Verify SMTP (Gmail App Password) or Resend API and send a real test message.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button type="button" size="sm" variant="outline" disabled={diagBusy} onClick={runEmailVerify}>
+                    {diagBusy ? "Checking..." : "Verify Connection"}
+                  </Button>
+                  {emailDiag?.check && (
+                    <Badge variant={emailDiag.check.ok ? "success" : "danger"}>
+                      {emailDiag.check.ok ? `Connected (${emailDiag.check.provider})` : `Failed (${emailDiag.check.provider})`}
+                    </Badge>
+                  )}
+                </div>
+                {emailDiag?.check?.detail && (
+                  <p className="rounded-xl border border-border bg-background p-3 font-mono text-[11px] text-muted-foreground break-all">
+                    {emailDiag.check.detail}
+                  </p>
+                )}
+                <form onSubmit={runEmailTest} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                  <Field label="Send live test email to" htmlFor="diag-email" className="flex-1">
+                    <Input id="diag-email" name="diagEmail" type="email" required value={diagTo} onChange={(e) => setDiagTo(e.target.value)} />
+                  </Field>
+                  <Button type="submit" size="md" disabled={diagBusy}>
+                    {diagBusy ? "Sending..." : "Send Test Email"}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          )}
         </Tabs.Content>
 
         {isOwner && (

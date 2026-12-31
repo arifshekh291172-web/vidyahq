@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { contactSchema } from "@/lib/validators";
-import { mutateDb } from "@/lib/db";
+import { mutateDb, readDb } from "@/lib/db";
+import { buildBroadcastEmail, getEmailProviderStatus, sendEmail } from "@/lib/email";
 import { makeId, sanitizeText } from "@/lib/utils";
 
 export async function POST(req: Request) {
@@ -27,8 +28,29 @@ export async function POST(req: Request) {
       db.inquiries.unshift(inquiry);
       return inquiry;
     });
+    let emailSent = false;
+    if (getEmailProviderStatus().configured) {
+      const dbSnap = readDb();
+      const notifyTo = dbSnap.institute.email || "arifshekh291172@gmail.com";
+      const tpl = buildBroadcastEmail(
+        dbSnap.institute.name,
+        `New Inquiry: ${record.name} (${record.instituteName})`,
+        `From: ${record.name}\nEmail: ${record.email}\nInstitute: ${record.instituteName}\nSize: ${record.studentCount}\n\n${record.message}`,
+        "Contact Form"
+      );
+      const sent = await sendEmail({ to: notifyTo, replyTo: record.email, ...tpl });
+      emailSent = sent.ok;
+    }
+
     return NextResponse.json(
-      { ok: true, id: record.id, message: "Thank you! Our team will respond within 1 business day." },
+      {
+        ok: true,
+        id: record.id,
+        emailSent,
+        message: emailSent
+          ? "Thank you! Your inquiry has been emailed to the institute."
+          : "Inquiry saved in the portal.",
+      },
       { status: 201 }
     );
   } catch (err) {

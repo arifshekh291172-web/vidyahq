@@ -100,17 +100,17 @@ export default function CommunicationPage() {
       {/* Integration readiness cards */}
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { label: "Email (Resend / SMTP)", ready: providers.email, icon: Mail },
-          { label: "SMS (Twilio)", ready: providers.sms, icon: Smartphone },
-          { label: "WhatsApp Business API", ready: providers.whatsapp, icon: MessageSquare },
+          { label: "Email (Resend / SMTP)", ready: providers.email, icon: Mail, missing: "Not Configured" },
+          { label: "SMS (Twilio)", ready: providers.sms, icon: Smartphone, missing: "Not Configured" },
+          { label: "WhatsApp Business API", ready: providers.whatsapp, icon: MessageSquare, missing: "Not Configured" },
         ].map((ch) => (
           <Card key={ch.label} className="flex items-center justify-between p-4">
             <div className="flex items-center gap-3">
               <ch.icon className="h-4 w-4 text-primary" />
               <span className="text-xs font-medium text-foreground">{ch.label}</span>
             </div>
-            <Badge variant={ch.ready ? "success" : "warning"}>
-              {ch.ready ? "Connected" : "Preview Only"}
+            <Badge variant={ch.ready ? "success" : "danger"}>
+              {ch.ready ? "Connected" : ch.missing}
             </Badge>
           </Card>
         ))}
@@ -124,11 +124,16 @@ export default function CommunicationPage() {
                 {!m.read && <span className="h-2 w-2 rounded-full bg-primary" aria-label="Unread" />}
                 <h2 className="text-sm font-semibold text-foreground">{m.subject}</h2>
                 <Badge variant="default" className="capitalize">{m.audience}</Badge>
-                <Badge variant={m.deliveryStatus === "delivered" ? "success" : "warning"} className="capitalize">
-                  {m.deliveryStatus.replace("_", " ")}
+                <Badge variant={m.deliveryStatus === "delivered" ? "success" : m.deliveryStatus === "failed" ? "danger" : "warning"} className="capitalize">
+                  {String(m.deliveryStatus).replace("_", " ")}
                 </Badge>
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{m.body}</p>
+              {m.deliveryError && (
+                <p className="mt-1 rounded-lg bg-red-500/8 px-2.5 py-1 text-[11px] font-medium text-red-700 dark:text-red-300">
+                  Error: {m.deliveryError}
+                </p>
+              )}
               <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-muted-foreground">
                 <span>To: {m.recipientLabel}</span>
                 <span>Channels: {m.channels.join(", ").toUpperCase()}</span>

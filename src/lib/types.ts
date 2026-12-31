@@ -268,10 +268,25 @@ export interface CommunicationMessage {
   audience: AudienceType;
   recipientLabel: string;
   channels: Array<"in_app" | "email" | "sms" | "whatsapp">;
-  deliveryStatus: "delivered" | "queued" | "preview_only";
+  deliveryStatus: "delivered" | "queued" | "failed" | "partial";
+  deliveryError?: string;
+  sentCount?: number;
+  messageId?: string;
   read: boolean;
   sentBy: string;
   sentAt: string;
+}
+
+export interface AuthTokenRecord {
+  id: string;
+  email: string;
+  userId: string;
+  kind: "password_reset" | "email_verify" | "otp";
+  tokenHash: string;
+  attempts: number;
+  expiresAt: string;
+  usedAt?: string;
+  createdAt: string;
 }
 
 export interface StaffMember {
@@ -333,4 +348,5 @@ export interface DatabaseState {
   staff: StaffMember[];
   activities: ActivityLog[];
   inquiries: ContactInquiry[];
+  authTokens?: AuthTokenRecord[];
 }

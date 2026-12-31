@@ -136,14 +136,36 @@ export function LandingPage({ institute }: { institute: InstituteHomeInfo }) {
   });
 
   const navLinks = [
+    { label: "Free Tools", href: "/tools" },
+    { label: "Study Guides", href: "/guides" },
     { label: "Modules", href: "#modules" },
     { label: "Portals", href: "#portals" },
-    { label: "Setup", href: "#setup" },
     { label: "Contact", href: "#contact" },
   ];
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    name: institute.name,
+    description: institute.tagline,
+    url: "https://vidyahq.onrender.com",
+    email: institute.email,
+    telephone: institute.phone,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: institute.address,
+      addressLocality: institute.city,
+      addressRegion: institute.state,
+      addressCountry: "IN",
+    },
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Sticky frosted header */}
       <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/90 backdrop-blur-md supports-[backdrop-filter]:bg-surface/82">
         <motion.div
@@ -160,15 +182,25 @@ export function LandingPage({ institute }: { institute: InstituteHomeInfo }) {
           </Link>
 
           <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-            {navLinks.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-[#F1F3FA] hover:text-foreground dark:hover:bg-[#1B243B]"
-              >
-                {l.label}
-              </a>
-            ))}
+            {navLinks.map((l) =>
+              l.href.startsWith("/") ? (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-[#F1F3FA] hover:text-foreground dark:hover:bg-[#1B243B]"
+                >
+                  {l.label}
+                </Link>
+              ) : (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-[#F1F3FA] hover:text-foreground dark:hover:bg-[#1B243B]"
+                >
+                  {l.label}
+                </a>
+              )
+            )}
           </nav>
 
           <div className="hidden items-center gap-2 md:flex">
@@ -204,16 +236,27 @@ export function LandingPage({ institute }: { institute: InstituteHomeInfo }) {
               className="overflow-hidden border-t border-border bg-surface px-4 py-3 md:hidden"
             >
               <div className="flex flex-col gap-1">
-                {navLinks.map((l) => (
-                  <a
-                    key={l.href}
-                    href={l.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-[#F1F3FA] dark:hover:bg-[#1B243B]"
-                  >
-                    {l.label}
-                  </a>
-                ))}
+                {navLinks.map((l) =>
+                  l.href.startsWith("/") ? (
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-[#F1F3FA] dark:hover:bg-[#1B243B]"
+                    >
+                      {l.label}
+                    </Link>
+                  ) : (
+                    <a
+                      key={l.href}
+                      href={l.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-[#F1F3FA] dark:hover:bg-[#1B243B]"
+                    >
+                      {l.label}
+                    </a>
+                  )
+                )}
                 <div className="mt-2 border-t border-border pt-3">
                   <Button asChild className="w-full">
                     <Link href="/login">Portal Login</Link>
@@ -265,7 +308,7 @@ export function LandingPage({ institute }: { institute: InstituteHomeInfo }) {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" asChild className="w-full sm:w-auto">
-                  <a href="#modules">Explore Modules</a>
+                  <Link href="/tools">Free Student Tools</Link>
                 </Button>
               </div>
 

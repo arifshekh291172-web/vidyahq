@@ -23,8 +23,12 @@ export function isPaymentGatewayConfigured(): boolean {
 }
 
 export function getCommunicationProviderStatus() {
+  const emailConfigured = Boolean(
+    process.env.RESEND_API_KEY ||
+      (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
+  );
   return {
-    email: Boolean(process.env.RESEND_API_KEY),
+    email: emailConfigured,
     sms: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN),
     whatsapp: Boolean(
       process.env.WHATSAPP_API_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID
