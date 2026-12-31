@@ -115,7 +115,7 @@ export function LoginClient({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="owner@yourinstitute.edu"
+            placeholder="arifshekh291172@gmail.com"
           />
         </Field>
 

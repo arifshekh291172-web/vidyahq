@@ -53,7 +53,7 @@ All demo accounts share password **`VidyaHQ@2026`** (also accessible via quick-l
 
 | Role | Email |
 | :--- | :--- |
-| Institute Owner | `owner@vidyahq.demo` |
+| Institute Owner | `arifshekh291172@gmail.com` |
 | Manager | `manager@vidyahq.demo` |
 | Teacher | `teacher@vidyahq.demo` |
 | Student | `student@vidyahq.demo` |
@@ -81,8 +81,12 @@ STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 
 # Optional Notification Providers
-RESEND_API_KEY=
-EMAIL_FROM=notifications@yourdomain.com
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=arifshekh291172@gmail.com
+SMTP_PASS=<your-16-digit-gmail-app-password>
+EMAIL_FROM=arifshekh291172@gmail.com
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
 TWILIO_PHONE_NUMBER=
