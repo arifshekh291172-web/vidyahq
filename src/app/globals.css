@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-primary: var(--vhq-primary);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--vhq-secondary);
+  --color-secondary-foreground: #ffffff;
+  --color-accent: var(--vhq-accent);
+  --color-accent-foreground: #062822;
+  --color-background: var(--vhq-bg);
+  --color-surface: var(--vhq-surface);
+  --color-surface-elevated: var(--vhq-surface-elevated);
+  --color-foreground: var(--vhq-text);
+  --color-muted-foreground: var(--vhq-text-muted);
+  --color-border: var(--vhq-border);
+  --color-ring: var(--vhq-ring);
+  --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+  --color-success: #10b981;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --radius-card: 16px;
+  --radius-control: 10px;
+}
+
+:root {
+  color-scheme: light;
+  --vhq-primary: #635bff;
+  --vhq-primary-hover: #5248ff;
+  --vhq-secondary: #8b5cf6;
+  --vhq-accent: #22c7a9;
+  --vhq-bg: #f7f8fc;
+  --vhq-surface: #ffffff;
+  --vhq-surface-elevated: #fcfdff;
+  --vhq-surface-subtle: #f1f4fa;
+  --vhq-text: #172033;
+  --vhq-text-muted: #58637a;
+  --vhq-border: #e4e8f1;
+  --vhq-border-strong: #cfd6e4;
+  --vhq-ring: #635bff;
+  --vhq-glass: rgba(255, 255, 255, 0.78);
+  --vhq-shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.04), 0 1px 3px rgba(23, 32, 51, 0.03);
+  --vhq-shadow-md: 0 6px 24px -8px rgba(23, 32, 51, 0.08), 0 2px 6px rgba(23, 32, 51, 0.04);
+  --vhq-shadow-lg: 0 20px 50px -20px rgba(99, 91, 255, 0.22), 0 8px 24px -10px rgba(23, 32, 51, 0.12);
+  --scrollbar-track: #f1f3f8;
+  --scrollbar-thumb: #b6bfcf;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: #635bff;
+}
+
+.dark {
+  color-scheme: dark;
+  --vhq-primary: #7b74ff;
+  --vhq-primary-hover: #8f89ff;
+  --vhq-secondary: #a78bfa;
+  --vhq-accent: #a5b4fc;
+  --vhq-bg: #0b1020;
+  --vhq-surface: #151c2e;
+  --vhq-surface-elevated: #1b243b;
+  --vhq-surface-subtle: #111728;
+  --vhq-text: #f1f5ff;
+  --vhq-text-muted: #98a6c4;
+  --vhq-border: #242e47;
+  --vhq-border-strong: #324063;
+  --vhq-ring: #a5b4fc;
+  --vhq-glass: rgba(21, 28, 46, 0.78);
+  --vhq-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --vhq-shadow-md: 0 8px 28px -10px rgba(0, 0, 0, 0.48), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --vhq-shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(165, 180, 252, 0.08);
+  --scrollbar-track: #0e1426;
+  --scrollbar-thumb: #405075;
+  accent-color: #a5b4fc;
+}
+
+@supports not (scrollbar-color: auto) {
+  * {
+    scrollbar-width: auto;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--vhq-bg);
+  color: var(--vhq-text);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Accessible focus rings */
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--vhq-ring);
+  outline-offset: 2px;
+}
+
+/* Visually hidden utility (accessible skip links & SR labels) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Glass & surface tokens */
+.glass-panel {
+  background: var(--vhq-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--vhq-border);
+}
+
+.vhq-card {
+  background-color: var(--vhq-surface);
+  border: 1px solid var(--vhq-border);
+  box-shadow: var(--vhq-shadow-sm);
+  border-radius: 16px;
+}
+
+.vhq-card-hover {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+
+.vhq-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--vhq-shadow-md);
+  border-color: var(--vhq-border-strong);
+}
+
+.vhq-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(99, 91, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 91, 255, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.dark .vhq-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(165, 180, 252, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 180, 252, 0.05) 1px, transparent 1px);
+}
+
+/* Responsive table wrapper (accessible scroll container) */
+.vhq-table-scroll {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+/* Dialog top-layer scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(11, 16, 32, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Print styles for receipts, invoices, report cards, and reports */
+@media print {
+  aside,
+  header,
+  .no-print,
+  nav[aria-label="Mobile navigation"],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  .print-surface {
+    box-shadow: none !important;
+    border: 1px solid #d1d5db !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .vhq-card,
+  .glass-panel {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
