@@ -14,6 +14,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  Legend,
 } from "recharts";
 import {
   Activity,
@@ -417,6 +418,7 @@ export function OverviewClient() {
                 <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#7A8499" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "#7A8499" }} axisLine={false} tickLine={false} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #E4E8F1", fontSize: 12 }} formatter={(v) => formatCurrency(Number(v))} />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: 11, paddingTop: 6 }} />
                 <Bar dataKey="collected" name="Collected" fill="#635BFF" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="pending" name="Pending" fill="#22C7A9" radius={[6, 6, 0, 0]} />
               </BarChart>
@@ -454,6 +456,7 @@ export function OverviewClient() {
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#7A8499" }} axisLine={false} tickLine={false} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#7A8499" }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #E4E8F1", fontSize: 12 }} />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: 11, paddingTop: 6 }} />
                 <Bar dataKey="attendance" name="Attendance %" fill="#8B5CF6" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="avgScore" name="Avg Score %" fill="#22C7A9" radius={[6, 6, 0, 0]} />
               </BarChart>

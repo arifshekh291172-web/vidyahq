@@ -292,7 +292,7 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Sticky glass navigation */}
-      <header className="sticky top-0 z-40 border-b border-border/80 glass-panel">
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/90 backdrop-blur-md supports-[backdrop-filter]:bg-surface/82">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="shrink-0 rounded-lg">
             <VidyaHQLogo />
@@ -730,7 +730,7 @@ export function LandingPage() {
                 )}
               >
                 {tier.popular && (
-                  <Badge variant="primary" className="absolute -top-3 left-6">
+                  <Badge className="absolute -top-3 left-6 border-primary bg-primary text-white shadow-sm dark:text-white">
                     Most Popular
                   </Badge>
                 )}

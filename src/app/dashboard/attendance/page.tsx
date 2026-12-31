@@ -287,7 +287,7 @@ export default function AttendancePage() {
             </div>
             <div>
               <label htmlFor="att-batch" className="mb-1 block text-[11px] font-medium text-muted-foreground">Batch</label>
-              <Select id="att-batch" value={batchId} onChange={(e) => setBatchId(e.target.value)} className="w-full sm:w-60">
+              <Select id="att-batch" value={batchId} onChange={(e) => setBatchId(e.target.value)} className="w-full sm:w-72">
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 {batches.map((b: any) => <option key={b.id} value={b.id}>{b.name} ({b.code})</option>)}
               </Select>
@@ -394,6 +394,8 @@ export default function AttendancePage() {
                         </td>
                         <td className="px-4 py-3">
                           <Input
+                            id={`att-remark-${r.studentId}`}
+                            name={`remark-${r.studentId}`}
                             aria-label={`Remarks for ${r.name}`}
                             value={current.remarks}
                             onChange={(e) =>

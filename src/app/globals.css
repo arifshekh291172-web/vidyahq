@@ -41,7 +41,7 @@
   --vhq-border: #e4e8f1;
   --vhq-border-strong: #cfd6e4;
   --vhq-ring: #635bff;
-  --vhq-glass: rgba(255, 255, 255, 0.78);
+  --vhq-glass: rgba(255, 255, 255, 0.88);
   --vhq-shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.04), 0 1px 3px rgba(23, 32, 51, 0.03);
   --vhq-shadow-md: 0 6px 24px -8px rgba(23, 32, 51, 0.08), 0 2px 6px rgba(23, 32, 51, 0.04);
   --vhq-shadow-lg: 0 20px 50px -20px rgba(99, 91, 255, 0.22), 0 8px 24px -10px rgba(23, 32, 51, 0.12);
@@ -66,7 +66,7 @@
   --vhq-border: #242e47;
   --vhq-border-strong: #324063;
   --vhq-ring: #a5b4fc;
-  --vhq-glass: rgba(21, 28, 46, 0.78);
+  --vhq-glass: rgba(21, 28, 46, 0.88);
   --vhq-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
   --vhq-shadow-md: 0 8px 28px -10px rgba(0, 0, 0, 0.48), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
   --vhq-shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(165, 180, 252, 0.08);

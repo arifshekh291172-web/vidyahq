@@ -154,6 +154,8 @@ export function HeroDashboardPreview() {
                         dataKey="month"
                         axisLine={false}
                         tickLine={false}
+                        interval={0}
+                        padding={{ left: 10, right: 10 }}
                         tick={{ fontSize: 10, fill: "#7A8499" }}
                       />
                       <Tooltip
@@ -286,14 +288,16 @@ export function HeroDashboardPreview() {
         </div>
       </div>
 
-      {/* Floating micro badge */}
-      <div className="pointer-events-none absolute -bottom-4 -left-4 hidden rounded-xl border border-border bg-surface/95 px-3.5 py-2.5 shadow-lg backdrop-blur-md sm:flex sm:items-center sm:gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#635BFF]/10 text-[#635BFF]">
-          <TrendingUp className="h-4 w-4" aria-hidden="true" />
-        </div>
-        <div>
-          <div className="text-[11px] font-semibold text-foreground">42% Faster Collection</div>
-          <div className="text-[10px] text-muted-foreground">Illustrative benchmark</div>
+      {/* Floating micro badge positioned cleanly below preview card without overlapping content */}
+      <div className="mt-3 flex justify-end sm:justify-start">
+        <div className="inline-flex items-center gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2 shadow-md">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#635BFF]/10 text-[#635BFF]">
+            <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+          </div>
+          <div>
+            <div className="text-[11px] font-semibold text-foreground">42% Faster Collection</div>
+            <div className="text-[10px] text-muted-foreground">Illustrative benchmark</div>
+          </div>
         </div>
       </div>
     </div>
