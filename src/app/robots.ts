@@ -1,0 +1,19 @@
+import type { MetadataRoute } from "next";
+
+export default function robots(): MetadataRoute.Robots {
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://vidyahq.onrender.com"
+  ).replace(/\/$/, "");
+
+  return {
+    rules: [
+      {
+        userAgent: "*",
+        allow: ["/", "/login", "/ads.txt", "/google30dd34e798d48329.html"],
+        disallow: ["/dashboard/", "/api/"],
+      },
+    ],
+    sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
+  };
+}

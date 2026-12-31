@@ -24,11 +24,13 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  Mail,
   Megaphone,
   Menu,
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
+  Phone,
   Search,
   Settings,
   ShieldAlert,
@@ -609,6 +611,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             )}
           </motion.div>
+
+          {/* Developer credit & support strip (hidden when printing receipts/report cards) */}
+          <footer className="no-print mx-auto mt-10 w-full min-w-0 max-w-[1440px]">
+            <div className="flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-border bg-surface/85 px-4 py-3 text-xs backdrop-blur-md sm:flex-row sm:items-center">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+                <span className="font-medium text-foreground">Developed by Arif Shekh</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <span>Institute Portal Support</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                <a
+                  href="tel:+917900192766"
+                  className="inline-flex items-center gap-1.5 font-medium text-foreground transition-colors hover:text-primary"
+                >
+                  <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <span className="tabular-nums">7900192766</span>
+                </a>
+                <a
+                  href="mailto:arifshekh291172@gmail.com"
+                  className="inline-flex items-center gap-1.5 break-all font-medium text-foreground transition-colors hover:text-primary"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                  <span>arifshekh291172@gmail.com</span>
+                </a>
+              </div>
+            </div>
+          </footer>
         </main>
       </div>
 
