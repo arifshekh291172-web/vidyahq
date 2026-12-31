@@ -61,7 +61,7 @@ export function getEmailProviderStatus(): EmailProviderStatus {
   const smtpHost = process.env.SMTP_HOST?.trim();
   const smtpPort = Number(process.env.SMTP_PORT || 465);
   const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
+  const smtpPass = process.env.SMTP_PASS?.replace(/\s+/g, "");
   const envFrom = process.env.EMAIL_FROM?.trim();
 
   if (resendKey) {
@@ -103,7 +103,7 @@ function createSmtpTransport() {
       ? process.env.SMTP_SECURE === "true"
       : port === 465;
   const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS?.trim();
+  const pass = process.env.SMTP_PASS?.replace(/\s+/g, "");
 
   if (!host || !user || !pass) {
     throw new Error("SMTP_HOST, SMTP_USER, and SMTP_PASS must all be set.");
