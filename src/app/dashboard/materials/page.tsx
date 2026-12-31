@@ -85,8 +85,8 @@ export default function MaterialsPage() {
             Workbooks, revision decks, recorded lectures, and assignments shared by faculty.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Select aria-label="Filter material type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="w-36">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <Select aria-label="Filter material type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="w-full sm:w-36">
             <option value="all">All Types</option>
             <option value="pdf">PDF</option>
             <option value="notes">Notes</option>

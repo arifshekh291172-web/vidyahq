@@ -253,8 +253,8 @@ export default function FeesPage() {
       )}
 
       <Tabs.Root defaultValue="invoices" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Tabs.List className="inline-flex rounded-xl border border-border bg-surface p-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Tabs.List className="no-scrollbar flex max-w-full overflow-x-auto rounded-xl border border-border bg-surface p-1 sm:inline-flex">
             <Tabs.Trigger value="invoices" className="rounded-lg px-4 py-1.5 text-xs font-medium text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-white cursor-pointer">
               Invoices ({invoices.length})
             </Tabs.Trigger>
@@ -268,7 +268,7 @@ export default function FeesPage() {
             )}
           </Tabs.List>
 
-          <Select aria-label="Filter invoices by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-44">
+          <Select aria-label="Filter invoices by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-44">
             <option value="all">All Statuses</option>
             <option value="paid">Paid</option>
             <option value="partial">Partial</option>

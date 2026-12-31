@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { Skeleton } from "@/components/ui/empty-state";
+import { StaggerContainer, StaggerItem } from "@/components/ui/motion";
 import { useSession } from "@/components/dashboard/session-context";
 import { formatCurrency } from "@/lib/utils";
 import type { Batch } from "@/lib/types";
@@ -127,11 +128,12 @@ export default function BatchesPage() {
           {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-60 rounded-2xl" />)}
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <StaggerContainer className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" stagger={0.05}>
           {batches.map((b) => {
             const pct = Math.min(100, Math.round((b.enrolledCount / Math.max(1, b.capacity)) * 100));
             return (
-              <Card key={b.id} interactive className="flex flex-col overflow-hidden">
+              <StaggerItem key={b.id}>
+                <Card interactive className="flex h-full flex-col overflow-hidden">
                 <div className="h-1.5 w-full" style={{ backgroundColor: b.color }} />
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-start justify-between gap-2">
@@ -180,9 +182,10 @@ export default function BatchesPage() {
                   </div>
                 </div>
               </Card>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerContainer>
       )}
 
       <Modal open={modalOpen} onOpenChange={setModalOpen} title="Create New Batch" size="lg">

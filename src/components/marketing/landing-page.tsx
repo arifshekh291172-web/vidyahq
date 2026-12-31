@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { HeroDashboardPreview } from "@/components/marketing/hero-preview";
+import { FloatingOrb, Reveal, StaggerContainer, StaggerItem } from "@/components/ui/motion";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -373,38 +374,46 @@ export function LandingPage() {
       <main id="main-content">
         {/* HERO SECTION */}
         <section className="relative overflow-hidden vhq-grid-bg">
+          <FloatingOrb
+            duration={11}
+            className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#635BFF]/18 blur-3xl sm:h-96 sm:w-96"
+          />
+          <FloatingOrb
+            duration={13}
+            className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-[#22C7A9]/16 blur-3xl sm:h-80 sm:w-80"
+          />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_65%_50%_at_50%_-10%,rgba(99,91,255,0.16),transparent)]"
           />
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-12 lg:gap-10 lg:px-8">
+          <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 md:py-24 lg:grid-cols-12 lg:gap-10 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6"
             >
-              <Badge variant="primary" className="mb-5 px-3 py-1">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
+              <Badge variant="primary" className="mb-5 px-3 py-1 text-[10px] sm:text-[11px]">
+                <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
                 Smarter Institute Management. Better Learning Outcomes.
               </Badge>
-              <h1 className="text-4xl font-semibold tracking-[-0.035em] leading-[1.08] text-foreground sm:text-5xl lg:text-[54px]">
+              <h1 className="text-[32px] font-semibold tracking-[-0.035em] leading-[1.09] text-foreground sm:text-5xl lg:text-[54px]">
                 Everything Your Institute Needs.{" "}
-                <span className="bg-gradient-to-r from-[#635BFF] via-[#8B5CF6] to-[#22C7A9] bg-clip-text text-transparent">
+                <span className="vhq-gradient-text bg-gradient-to-r from-[#635BFF] via-[#8B5CF6] to-[#22C7A9] bg-clip-text text-transparent">
                   One Intelligent Platform.
                 </span>
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-lg">
                 Manage students, attendance, fees, teachers, examinations and institute operations from one powerful dashboard.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button size="lg" asChild>
+              <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
+                <Button size="lg" asChild className="w-full sm:w-auto">
                   <Link href="/register">
                     Start Free Trial
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild>
+                <Button size="lg" variant="outline" asChild className="w-full sm:w-auto">
                   <Link href="/login">Explore Platform</Link>
                 </Button>
               </div>
@@ -444,25 +453,24 @@ export function LandingPage() {
               </p>
               <Badge variant="warning">Illustrative metrics</Badge>
             </div>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <StaggerContainer className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {[
                 { label: "Institutes Modeled", value: "1,200+", note: "Illustrative benchmark" },
                 { label: "Students Tracked", value: "480K+", note: "Illustrative scale" },
                 { label: "Attendance Accuracy", value: "98.4%", note: "Duplicate-guarded" },
                 { label: "Faster Fee Recovery", value: "42%", note: "Illustrative outcome" },
               ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-border bg-background/70 p-5"
-                >
-                  <div className="text-2xl font-semibold tracking-[-0.03em] tabular-nums text-foreground sm:text-3xl">
-                    {stat.value}
+                <StaggerItem key={stat.label}>
+                  <div className="h-full rounded-2xl border border-border bg-background/70 p-4 transition-colors hover:border-primary/30 sm:p-5">
+                    <div className="text-xl font-semibold tracking-[-0.03em] tabular-nums text-foreground sm:text-3xl">
+                      {stat.value}
+                    </div>
+                    <div className="mt-1 text-xs font-medium text-foreground sm:text-sm">{stat.label}</div>
+                    <div className="mt-0.5 text-[10px] text-muted-foreground sm:text-[11px]">{stat.note}</div>
                   </div>
-                  <div className="mt-1 text-sm font-medium text-foreground">{stat.label}</div>
-                  <div className="mt-0.5 text-[11px] text-muted-foreground">{stat.note}</div>
-                </div>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm font-semibold tracking-tight text-muted-foreground/75">
               <span>Apex Scholars*</span>
               <span>Vanguard Prep*</span>
@@ -489,29 +497,28 @@ export function LandingPage() {
               Replace fragmented spreadsheets, paper registers, and disconnected payment logs with one cohesive SaaS operating system.
             </p>
           </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StaggerContainer className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((feat) => (
-              <div
-                key={feat.title}
-                className="vhq-card vhq-card-hover group flex flex-col p-5"
-              >
-                <div
-                  className={cn(
-                    "mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br transition-transform duration-200 group-hover:scale-105",
-                    feat.tone
-                  )}
-                >
-                  <feat.icon className="h-5 w-5" aria-hidden="true" />
+              <StaggerItem key={feat.title}>
+                <div className="vhq-card vhq-card-hover group flex h-full flex-col p-5">
+                  <div
+                    className={cn(
+                      "mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-2",
+                      feat.tone
+                    )}
+                  >
+                    <feat.icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-foreground">
+                    {feat.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    {feat.desc}
+                  </p>
                 </div>
-                <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-foreground">
-                  {feat.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  {feat.desc}
-                </p>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </section>
 
         {/* INTERACTIVE PRODUCT PREVIEW */}
@@ -526,14 +533,14 @@ export function LandingPage() {
               </h2>
             </div>
 
-            <div className="mt-8 flex flex-wrap justify-center gap-2">
+            <div className="no-scrollbar mt-8 flex justify-start gap-2 overflow-x-auto pb-1 sm:justify-center sm:flex-wrap">
               {PREVIEW_TABS.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setPreviewTab(t.id)}
                   className={cn(
-                    "rounded-full border px-4 py-2 text-xs font-medium transition-all cursor-pointer",
+                    "relative shrink-0 rounded-full border px-4 py-2 text-xs font-medium transition-all cursor-pointer",
                     previewTab === t.id
                       ? "border-primary bg-primary text-white shadow-sm"
                       : "border-border bg-surface text-muted-foreground hover:text-foreground"
@@ -544,54 +551,71 @@ export function LandingPage() {
               ))}
             </div>
 
-            <div className="mt-8 overflow-hidden rounded-3xl border border-border bg-surface p-6 shadow-[var(--vhq-shadow-md)] sm:p-10">
-              <div className="grid items-center gap-8 lg:grid-cols-12">
-                <div className="lg:col-span-6">
-                  <Badge variant="teal" className="mb-3">
-                    {activePreview.label}
-                  </Badge>
-                  <h3 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">
-                    {activePreview.heading}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    {activePreview.description}
-                  </p>
-                  <ul className="mt-5 space-y-2.5 text-sm text-foreground">
-                    {activePreview.bullets.map((b) => (
-                      <li key={b} className="flex items-center gap-2.5">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#22C7A9]/15 text-[#0F766E] dark:text-[#5EEAD4]">
-                          <Check className="h-3 w-3" aria-hidden="true" />
-                        </span>
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-7">
-                    <Button asChild>
-                      <Link href="/login">
-                        Launch Live Demo Workspace
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3 lg:col-span-6">
-                  {activePreview.stats.map((s) => (
-                    <div
-                      key={s.k}
-                      className="rounded-2xl border border-border bg-background p-5"
-                    >
-                      <div className="text-xs font-medium text-muted-foreground">{s.k}</div>
-                      <div className="mt-2 text-2xl font-semibold tracking-[-0.03em] tabular-nums text-foreground">
-                        {s.v}
-                      </div>
-                      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-border">
-                        <div className="h-full w-3/4 rounded-full bg-gradient-to-r from-[#635BFF] to-[#22C7A9]" />
-                      </div>
+            <div className="mt-8 overflow-hidden rounded-3xl border border-border bg-surface p-5 shadow-[var(--vhq-shadow-md)] sm:p-10">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activePreview.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  className="grid items-center gap-8 lg:grid-cols-12"
+                >
+                  <div className="lg:col-span-6">
+                    <Badge variant="teal" className="mb-3">
+                      {activePreview.label}
+                    </Badge>
+                    <h3 className="text-xl font-semibold tracking-[-0.025em] text-foreground sm:text-2xl">
+                      {activePreview.heading}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                      {activePreview.description}
+                    </p>
+                    <ul className="mt-5 space-y-2.5 text-sm text-foreground">
+                      {activePreview.bullets.map((b) => (
+                        <li key={b} className="flex items-center gap-2.5">
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#22C7A9]/15 text-[#0F766E] dark:text-[#5EEAD4]">
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                          </span>
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-7">
+                      <Button asChild className="w-full sm:w-auto">
+                        <Link href="/login">
+                          Launch Live Demo Workspace
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </Button>
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 lg:col-span-6">
+                    {activePreview.stats.map((s, idx) => (
+                      <motion.div
+                        key={s.k}
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: idx * 0.05, duration: 0.28 }}
+                        className="rounded-2xl border border-border bg-background p-4 sm:p-5"
+                      >
+                        <div className="text-[11px] font-medium text-muted-foreground sm:text-xs">{s.k}</div>
+                        <div className="mt-2 text-xl font-semibold tracking-[-0.03em] tabular-nums text-foreground sm:text-2xl">
+                          {s.v}
+                        </div>
+                        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-border">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${65 + idx * 8}%` }}
+                            transition={{ duration: 0.6, delay: 0.1 + idx * 0.08 }}
+                            className="h-full rounded-full bg-gradient-to-r from-[#635BFF] to-[#22C7A9]"
+                          />
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </section>
@@ -694,7 +718,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-3">
+          <Reveal className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {pricing.map((tier) => (
               <div
                 key={tier.name}
@@ -739,7 +763,7 @@ export function LandingPage() {
                 </Button>
               </div>
             ))}
-          </div>
+          </Reveal>
         </section>
 
         {/* ABOUT & SECURITY */}

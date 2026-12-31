@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -88,9 +89,17 @@ export function HeroDashboardPreview() {
           ))}
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="overflow-hidden p-4 sm:p-5">
+          <AnimatePresence mode="wait">
           {tab === "overview" && (
-            <div className="space-y-4">
+            <motion.div
+              key="overview"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22 }}
+              className="space-y-4"
+            >
               <div className="grid grid-cols-3 gap-2.5">
                 {[
                   { label: "Students", value: "1,248", delta: "+8.4%", icon: Users, color: "text-[#635BFF]" },
@@ -183,11 +192,18 @@ export function HeroDashboardPreview() {
                 </div>
                 <span className="text-[10px] font-medium text-muted-foreground">2m ago</span>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {tab === "attendance" && (
-            <div className="space-y-3">
+            <motion.div
+              key="attendance"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22 }}
+              className="space-y-3"
+            >
               <div className="h-[140px] w-full rounded-xl border border-border bg-[#FAFBFD] p-3 dark:bg-[#111728]">
                 <div className="mb-1 text-[11px] font-semibold text-foreground">
                   Weekly Attendance Rate (%)
@@ -227,11 +243,18 @@ export function HeroDashboardPreview() {
                   </div>
                 ))}
               </div>
-            </div>
+            </motion.div>
           )}
 
           {tab === "fees" && (
-            <div className="space-y-2.5">
+            <motion.div
+              key="fees"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22 }}
+              className="space-y-2.5"
+            >
               {[
                 { inv: "INV-26-Q4-201", name: "Aarav Sharma", amt: "₹22,950", status: "Paid", cls: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
                 { inv: "INV-26-Q4-202", name: "Ananya Iyer", amt: "₹12,750", status: "Partial", cls: "bg-amber-500/10 text-amber-800 dark:text-amber-300" },
@@ -257,8 +280,9 @@ export function HeroDashboardPreview() {
               <div className="pt-1 text-center text-[11px] text-muted-foreground">
                 Automatic receipt numbers · Partial payments · Refund audit trail
               </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
       </div>
 

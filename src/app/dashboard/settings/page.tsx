@@ -107,7 +107,7 @@ export default function SettingsPage() {
       </div>
 
       <Tabs.Root defaultValue={isOwner ? "institute" : "account"} className="space-y-4">
-        <Tabs.List className="flex flex-wrap gap-1 rounded-xl border border-border bg-surface p-1">
+        <Tabs.List className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border bg-surface p-1 sm:flex-wrap sm:overflow-visible">
           {isOwner && (
             <Tabs.Trigger value="institute" className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-white cursor-pointer">
               <Building2 className="h-3.5 w-3.5" /> Institute

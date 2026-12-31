@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { ConfirmDialog, Modal } from "@/components/ui/modal";
 import { Skeleton } from "@/components/ui/empty-state";
+import { StaggerContainer, StaggerItem } from "@/components/ui/motion";
 import { formatCurrency } from "@/lib/utils";
 import type { Teacher } from "@/lib/types";
 
@@ -153,9 +154,10 @@ export default function TeachersPage() {
           {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-56 rounded-2xl" />)}
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <StaggerContainer className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" stagger={0.05}>
           {teachers.map((t) => (
-            <Card key={t.id} interactive className="flex flex-col p-5">
+            <StaggerItem key={t.id}>
+              <Card interactive className="flex h-full flex-col p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Avatar name={t.name} color={t.avatarColor} size="lg" />
@@ -209,8 +211,9 @@ export default function TeachersPage() {
                 </span>
               </div>
             </Card>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerContainer>
       )}
 
       <Modal open={modalOpen} onOpenChange={setModalOpen} title={editing ? `Edit ${editing.name}` : "Add Faculty Member"} size="lg">

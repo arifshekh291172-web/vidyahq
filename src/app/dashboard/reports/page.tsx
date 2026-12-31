@@ -85,14 +85,14 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      <div className="no-print flex flex-wrap gap-1.5">
+      <div className="no-print no-scrollbar flex max-w-full gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
         {REPORT_TYPES.map((r) => (
           <button
             key={r.id}
             type="button"
             onClick={() => setType(r.id)}
             className={cn(
-              "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+              "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
               type === r.id
                 ? "border-primary bg-primary text-white"
                 : "border-border bg-surface text-muted-foreground hover:text-foreground"

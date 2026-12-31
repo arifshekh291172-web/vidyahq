@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import * as Popover from "@radix-ui/react-popover";
 import * as Tooltip from "@radix-ui/react-tooltip";
@@ -251,11 +252,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className={cn(
                 "group relative flex items-center gap-3 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-all",
                 active
-                  ? "bg-primary/10 text-primary dark:bg-primary/20 dark:text-[#C7D2FE]"
+                  ? "text-primary dark:text-[#C7D2FE]"
                   : "text-muted-foreground hover:bg-[#F2F4FA] hover:text-foreground dark:hover:bg-[#1B243B]",
                 collapsed && !isMobile && "justify-center px-0"
               )}
             >
+              {active && (
+                <motion.span
+                  layoutId={isMobile ? "sidebar-active-mobile" : "sidebar-active-desktop"}
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  aria-hidden="true"
+                  className="absolute inset-0 -z-10 rounded-[10px] bg-primary/10 dark:bg-primary/20"
+                />
+              )}
               {active && (
                 <span
                   aria-hidden="true"
@@ -333,18 +342,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile slide-over drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[#0B1020]/55 backdrop-blur-sm"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-10 h-full w-[276px] max-w-[85vw] border-r border-border bg-surface shadow-2xl">
-            {sidebarContent(true)}
-          </aside>
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="absolute inset-0 bg-[#0B1020]/55 backdrop-blur-sm"
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 340, damping: 32 }}
+              className="relative z-10 h-full w-[280px] max-w-[85vw] border-r border-border bg-surface shadow-2xl"
+            >
+              {sidebarContent(true)}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -562,9 +583,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Page content */}
         <main
           id="main-content"
-          className="flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-10"
+          className="flex-1 px-3.5 py-5 pb-28 sm:px-6 sm:py-6 lg:px-8 lg:pb-10"
         >
-          <div className="mx-auto max-w-[1440px]">
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto max-w-[1440px]"
+          >
             {canAccessRoute(user.role, pathname) ? (
               children
             ) : (
@@ -581,14 +608,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Button>
               </div>
             )}
-          </div>
+          </motion.div>
         </main>
       </div>
 
       {/* Mobile bottom navigation bar */}
       <nav
         aria-label="Mobile navigation"
-        className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border glass-panel px-1 py-1.5 lg:hidden"
+        className="no-print safe-bottom fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border glass-panel px-1 pt-1.5 lg:hidden"
       >
         {mobileBottomItems.map((item) => {
           const Icon = ICON_MAP[item.icon] ?? LayoutDashboard;
@@ -598,12 +625,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex min-w-[56px] flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-[10px] font-medium transition-colors",
+                "relative flex min-w-[56px] flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] font-medium transition-colors",
                 active ? "text-primary" : "text-muted-foreground"
               )}
             >
+              {active && (
+                <motion.span
+                  layoutId="mobile-bottom-indicator"
+                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                  aria-hidden="true"
+                  className="absolute inset-0 -z-10 rounded-xl bg-primary/10"
+                />
+              )}
               <Icon className="h-4 w-4" aria-hidden="true" />
-              <span className="truncate max-w-[60px]">{item.label.replace(" & Payments", "").replace("My ", "")}</span>
+              <span className="max-w-[62px] truncate">{item.label.replace(" & Payments", "").replace("My ", "")}</span>
             </Link>
           );
         })}

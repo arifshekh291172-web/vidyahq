@@ -280,14 +280,14 @@ export default function AttendancePage() {
       {/* Controls */}
       <Card className="p-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-wrap gap-3">
+          <div className="grid w-full gap-3 sm:flex sm:w-auto sm:flex-wrap">
             <div>
               <label htmlFor="att-date" className="mb-1 block text-[11px] font-medium text-muted-foreground">Date</label>
-              <Input id="att-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-44" />
+              <Input id="att-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full sm:w-44" />
             </div>
             <div>
               <label htmlFor="att-batch" className="mb-1 block text-[11px] font-medium text-muted-foreground">Batch</label>
-              <Select id="att-batch" value={batchId} onChange={(e) => setBatchId(e.target.value)} className="w-60">
+              <Select id="att-batch" value={batchId} onChange={(e) => setBatchId(e.target.value)} className="w-full sm:w-60">
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 {batches.map((b: any) => <option key={b.id} value={b.id}>{b.name} ({b.code})</option>)}
               </Select>
@@ -318,7 +318,7 @@ export default function AttendancePage() {
       </Card>
 
       <Tabs.Root defaultValue="daily" className="space-y-4">
-        <Tabs.List className="inline-flex rounded-xl border border-border bg-surface p-1">
+        <Tabs.List className="no-scrollbar flex max-w-full overflow-x-auto rounded-xl border border-border bg-surface p-1 sm:inline-flex">
           {[
             { id: "daily", label: "Daily Sheet" },
             { id: "calendar", label: "Monthly Calendar" },

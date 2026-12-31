@@ -101,8 +101,8 @@ export default function TimetablePage() {
             Weekly schedule with automatic room and teacher conflict checks.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Select aria-label="Filter timetable by batch" value={batchFilter} onChange={(e) => setBatchFilter(e.target.value)} className="w-52">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <Select aria-label="Filter timetable by batch" value={batchFilter} onChange={(e) => setBatchFilter(e.target.value)} className="w-full sm:w-52">
             <option value="all">All Batches</option>
             {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </Select>

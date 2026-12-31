@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ArrowLeft, CheckCircle2, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { VidyaHQLogo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -97,7 +100,12 @@ export function AuthShell({
           </div>
         </div>
 
-        <div className="mx-auto my-auto w-full max-w-md py-10">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto my-auto w-full max-w-md py-8 sm:py-10"
+        >
           <div className="mb-7">
             <h1 className="text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-[28px]">
               {title}
@@ -105,7 +113,7 @@ export function AuthShell({
             <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
           </div>
           {children}
-        </div>
+        </motion.div>
       </main>
     </div>
   );

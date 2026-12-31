@@ -177,7 +177,7 @@ export default function StudentDetailPage() {
 
       {/* Profile Tabs */}
       <Tabs.Root defaultValue="overview" className="space-y-4">
-        <Tabs.List className="flex flex-wrap gap-1 rounded-xl border border-border bg-surface p-1">
+        <Tabs.List className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border bg-surface p-1 sm:flex-wrap sm:overflow-visible">
           {["overview", "attendance", "fees", "exams", "documents"].map((tab) => (
             <Tabs.Trigger
               key={tab}

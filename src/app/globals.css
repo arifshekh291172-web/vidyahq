@@ -167,8 +167,40 @@ body {
 /* Responsive table wrapper (accessible scroll container) */
 .vhq-table-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   max-inline-size: 100%;
   container-type: inline-size;
+}
+
+/* Safe-area support for mobile notched devices */
+.safe-bottom {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+}
+
+/* Hide scrollbars cleanly on horizontal chip strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Crisp mobile touch friendliness */
+button,
+a,
+[role="tab"] {
+  touch-action: manipulation;
+}
+
+/* Ambient gradient sheen animation for hero / premium cards */
+@keyframes vhq-float-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.vhq-gradient-text {
+  background-size: 200% auto;
+  animation: vhq-float-gradient 7s ease-in-out infinite;
 }
 
 /* Dialog top-layer scroll containment */

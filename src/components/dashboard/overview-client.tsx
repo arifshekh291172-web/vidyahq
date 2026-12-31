@@ -34,6 +34,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/empty-state";
+import { StaggerContainer, StaggerItem } from "@/components/ui/motion";
 import { cn, formatCurrency, formatRelativeTime, formatShortDate } from "@/lib/utils";
 
 type RangeKey = "today" | "7d" | "30d" | "month" | "custom";
@@ -312,7 +313,7 @@ export function OverviewClient() {
         </div>
 
         {/* Date range filters */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
           {(
             [
               { id: "today", label: "Today" },
@@ -327,7 +328,7 @@ export function OverviewClient() {
               type="button"
               onClick={() => setRange(f.id)}
               className={cn(
-                "rounded-full border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer",
+                "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer",
                 range === f.id
                   ? "border-primary bg-primary text-white shadow-sm"
                   : "border-border bg-surface text-muted-foreground hover:text-foreground"
@@ -361,16 +362,16 @@ export function OverviewClient() {
       )}
 
       {/* 8 KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard label="Total Students" value={String(kpis.totalStudents)} hint={`${kpis.activeStudents} active enrolled`} delta="+8.4%" icon={Users} tone="primary" />
-        <MetricCard label="Active Teachers" value={String(kpis.activeTeachers)} hint="Faculty across subjects" icon={GraduationCap} tone="secondary" />
-        <MetricCard label="Total Batches" value={String(kpis.totalBatches)} hint="Running cohorts" icon={Layers} tone="info" />
-        <MetricCard label="Today's Attendance" value={`${kpis.todayAttendancePct}%`} hint={`Latest sheet: ${data.attendanceDateUsed}`} delta="+1.6%" icon={CalendarCheck} tone="teal" />
-        <MetricCard label="Period Fee Collection" value={formatCurrency(kpis.monthlyCollection)} hint={`Total: ${formatCurrency(kpis.totalCollected)}`} delta="+14.2%" icon={Wallet} tone="teal" />
-        <MetricCard label="Pending Fees" value={formatCurrency(kpis.pendingFees)} hint={`${kpis.overdueCount} overdue invoice(s)`} icon={AlertCircle} tone={kpis.overdueCount > 0 ? "danger" : "warning"} />
-        <MetricCard label="Upcoming Examinations" value={String(kpis.upcomingExamsCount)} hint="Scheduled tests" icon={ClipboardList} tone="primary" />
-        <MetricCard label="Recent Activities" value={String(recentActivities.length)} hint="Audit log entries" icon={Activity} tone="secondary" />
-      </div>
+      <StaggerContainer className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" stagger={0.04}>
+        <StaggerItem><MetricCard label="Total Students" value={String(kpis.totalStudents)} hint={`${kpis.activeStudents} active enrolled`} delta="+8.4%" icon={Users} tone="primary" /></StaggerItem>
+        <StaggerItem><MetricCard label="Active Teachers" value={String(kpis.activeTeachers)} hint="Faculty across subjects" icon={GraduationCap} tone="secondary" /></StaggerItem>
+        <StaggerItem><MetricCard label="Total Batches" value={String(kpis.totalBatches)} hint="Running cohorts" icon={Layers} tone="info" /></StaggerItem>
+        <StaggerItem><MetricCard label="Today's Attendance" value={`${kpis.todayAttendancePct}%`} hint={`Latest sheet: ${data.attendanceDateUsed}`} delta="+1.6%" icon={CalendarCheck} tone="teal" /></StaggerItem>
+        <StaggerItem><MetricCard label="Period Fee Collection" value={formatCurrency(kpis.monthlyCollection)} hint={`Total: ${formatCurrency(kpis.totalCollected)}`} delta="+14.2%" icon={Wallet} tone="teal" /></StaggerItem>
+        <StaggerItem><MetricCard label="Pending Fees" value={formatCurrency(kpis.pendingFees)} hint={`${kpis.overdueCount} overdue invoice(s)`} icon={AlertCircle} tone={kpis.overdueCount > 0 ? "danger" : "warning"} /></StaggerItem>
+        <StaggerItem><MetricCard label="Upcoming Examinations" value={String(kpis.upcomingExamsCount)} hint="Scheduled tests" icon={ClipboardList} tone="primary" /></StaggerItem>
+        <StaggerItem><MetricCard label="Recent Activities" value={String(recentActivities.length)} hint="Audit log entries" icon={Activity} tone="secondary" /></StaggerItem>
+      </StaggerContainer>
 
       {/* 4 Analytics Charts */}
       <div className="grid gap-5 lg:grid-cols-2">
