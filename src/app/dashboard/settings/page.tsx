@@ -5,11 +5,12 @@ import * as Tabs from "@radix-ui/react-tabs";
 import * as Switch from "@radix-ui/react-switch";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
-import { Building2, Lock, Palette, Save, ShieldCheck, User } from "lucide-react";
+import { Building2, Lock, Palette, Plus, Save, ShieldCheck, Trash2, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/input";
+import { Modal } from "@/components/ui/modal";
 import { useSession } from "@/components/dashboard/session-context";
 import { ROLE_LABELS } from "@/lib/rbac";
 import type { UserRole } from "@/lib/types";
@@ -29,6 +30,14 @@ export default function SettingsPage() {
     attendanceAlerts: true,
     examPublishedAlerts: true,
     emailEnabled: true,
+  });
+  const [addUserOpen, setAddUserOpen] = React.useState(false);
+  const [newUser, setNewUser] = React.useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+    role: "teacher" as UserRole,
   });
 
   const load = React.useCallback(async () => {
@@ -97,6 +106,51 @@ export default function SettingsPage() {
     }
   }
 
+  async function handleCreateUser(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/workspace", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resource: "user-create", ...newUser }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      toast.error(json.error ?? "Failed to create account");
+      return;
+    }
+    toast.success(`Account created for ${json.user.name}.`);
+    setAddUserOpen(false);
+    setNewUser({ name: "", email: "", phone: "", password: "", role: "teacher" });
+    load();
+  }
+
+  async function handleToggleUserStatus(id: string, current: string) {
+    const next = current === "active" ? "inactive" : "active";
+    const res = await fetch("/api/workspace", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resource: "user-status", id, status: next }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      toast.error(json.error ?? "Could not change status");
+      return;
+    }
+    toast.success(`Account marked ${next}.`);
+    load();
+  }
+
+  async function handleDeleteUser(id: string) {
+    const res = await fetch(`/api/workspace?resource=user&id=${id}`, { method: "DELETE" });
+    const json = await res.json();
+    if (!res.ok) {
+      toast.error(json.error ?? "Could not delete user");
+      return;
+    }
+    toast.success("Account removed.");
+    load();
+  }
+
   return (
     <div className="space-y-5">
       <div>
@@ -155,6 +209,12 @@ export default function SettingsPage() {
                   </Field>
                   <Field label="State" htmlFor="si-state">
                     <Input id="si-state" value={institute.state} onChange={(e) => setInstitute({ ...institute, state: e.target.value })} />
+                  </Field>
+                  <Field label="GST / Registration No." htmlFor="si-gst">
+                    <Input id="si-gst" value={institute.gstNumber ?? ""} onChange={(e) => setInstitute({ ...institute, gstNumber: e.target.value })} placeholder="Optional" />
+                  </Field>
+                  <Field label="Short Initials (2–4 letters)" htmlFor="si-logo">
+                    <Input id="si-logo" maxLength={4} value={institute.logoText ?? ""} onChange={(e) => setInstitute({ ...institute, logoText: e.target.value })} placeholder="AS" />
                   </Field>
                   <div className="sm:col-span-2">
                     <Button type="submit"><Save className="h-4 w-4" /> Save Institute Settings</Button>
@@ -239,28 +299,33 @@ export default function SettingsPage() {
         {isOwner && (
           <Tabs.Content value="admin" className="space-y-4">
             <Card className="p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="text-sm font-semibold">Subscription Plan</h2>
-                  <p className="text-xs text-muted-foreground">Illustrative subscription management preview.</p>
+                  <h2 className="text-sm font-semibold">Private Single-Institute Portal</h2>
+                  <p className="text-xs text-muted-foreground">
+                    Public signup is disabled. Create and manage logins for your own staff, teachers, and students below.
+                  </p>
                 </div>
-                <Badge variant="primary">{institute?.subscriptionPlan ?? "Professional"} · Active</Badge>
+                <Button size="sm" onClick={() => setAddUserOpen(true)}>
+                  <Plus className="h-3.5 w-3.5" /> Add User Account
+                </Button>
               </div>
             </Card>
 
             <Card className="overflow-hidden">
               <CardHeader>
                 <CardTitle>User Management & Roles</CardTitle>
-                <CardDescription>Owner-only access control governance.</CardDescription>
+                <CardDescription>Owner-only access control for your institute.</CardDescription>
               </CardHeader>
               <div className="vhq-table-scroll">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[640px] text-left text-xs">
                   <thead className="border-y border-border bg-[#F8F9FD] dark:bg-[#111728]">
                     <tr>
                       <th className="px-4 py-3">User</th>
                       <th className="px-4 py-3">Email</th>
                       <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3">Role</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -268,7 +333,11 @@ export default function SettingsPage() {
                       <tr key={u.id}>
                         <td className="px-4 py-3 font-medium">{u.name}</td>
                         <td className="px-4 py-3 text-muted-foreground">{u.email}</td>
-                        <td className="px-4 py-3"><Badge variant="success">{u.status}</Badge></td>
+                        <td className="px-4 py-3">
+                          <Badge variant={u.status === "active" ? "success" : "danger"} className="capitalize">
+                            {u.status}
+                          </Badge>
+                        </td>
                         <td className="px-4 py-3">
                           <Select
                             aria-label={`Role for ${u.name}`}
@@ -282,12 +351,63 @@ export default function SettingsPage() {
                             <option value="student">Student</option>
                           </Select>
                         </td>
+                        <td className="px-4 py-3 text-right">
+                          {u.id !== user.id && (
+                            <div className="inline-flex items-center gap-1.5">
+                              <Button
+                                size="xs"
+                                variant="outline"
+                                onClick={() => handleToggleUserStatus(u.id, u.status)}
+                              >
+                                {u.status === "active" ? "Disable" : "Enable"}
+                              </Button>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-7 w-7 text-red-600"
+                                aria-label={`Delete ${u.name}`}
+                                onClick={() => handleDeleteUser(u.id)}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             </Card>
+
+            <Modal open={addUserOpen} onOpenChange={setAddUserOpen} title="Add Institute User" size="sm">
+              <form onSubmit={handleCreateUser} className="space-y-4">
+                <Field label="Full name" htmlFor="nu-name" required>
+                  <Input id="nu-name" required value={newUser.name} onChange={(e) => setNewUser((p) => ({ ...p, name: e.target.value }))} />
+                </Field>
+                <Field label="Email address" htmlFor="nu-email" required>
+                  <Input id="nu-email" type="email" required value={newUser.email} onChange={(e) => setNewUser((p) => ({ ...p, email: e.target.value }))} />
+                </Field>
+                <Field label="Phone" htmlFor="nu-phone">
+                  <Input id="nu-phone" type="tel" value={newUser.phone} onChange={(e) => setNewUser((p) => ({ ...p, phone: e.target.value }))} />
+                </Field>
+                <Field label="Role" htmlFor="nu-role">
+                  <Select id="nu-role" value={newUser.role} onChange={(e) => setNewUser((p) => ({ ...p, role: e.target.value as UserRole }))}>
+                    <option value="manager">Manager</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="student">Student</option>
+                    <option value="owner">Co-Owner</option>
+                  </Select>
+                </Field>
+                <Field label="Initial password (8+ chars)" htmlFor="nu-pwd" required>
+                  <Input id="nu-pwd" type="password" minLength={8} required value={newUser.password} onChange={(e) => setNewUser((p) => ({ ...p, password: e.target.value }))} />
+                </Field>
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => setAddUserOpen(false)}>Cancel</Button>
+                  <Button type="submit">Create Account</Button>
+                </div>
+              </form>
+            </Modal>
           </Tabs.Content>
         )}
       </Tabs.Root>

@@ -1,5 +1,5 @@
 @echo off
-setlocal EnableExtensions
+setlocal EnableExtensions EnableDelayedExpansion
 title VidyaHQ - GitHub Push
 cd /d "%~dp0"
 
@@ -30,9 +30,9 @@ echo.
 
 set "MSG="
 set /p MSG="Enter commit message (leave blank for timestamped update): "
-if "%MSG%"=="" (
-  for /f "delims=" %%T in ('powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm'"') do set "STAMP=%%T"
-  set "MSG=Update VidyaHQ (%STAMP%)"
+if not defined MSG (
+  for /f "usebackq delims=" %%T in (`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm'"`) do set "STAMP=%%T"
+  set "MSG=Update VidyaHQ (!STAMP!)"
 )
 
 echo.
@@ -48,8 +48,8 @@ git diff --cached --quiet
 if not errorlevel 1 (
   echo [INFO] No new changes to commit. Checking push status...
 ) else (
-  echo [2/3] Committing: "%MSG%"
-  git commit -m "%MSG%"
+  echo [2/3] Committing: "!MSG!"
+  git commit -m "!MSG!"
   if errorlevel 1 (
     echo [ERROR] git commit failed.
     pause

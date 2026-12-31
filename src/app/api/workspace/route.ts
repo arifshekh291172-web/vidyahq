@@ -8,6 +8,7 @@ import {
   messageSchema,
 } from "@/lib/validators";
 import { getCommunicationProviderStatus } from "@/lib/config";
+import { hashPassword } from "@/lib/auth";
 import { makeId, sanitizeText } from "@/lib/utils";
 
 // Consolidated secondary resource routes live cleanly in dedicated files below too.
@@ -202,6 +203,66 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: created }, { status: 201 });
     }
 
+    if (resource === "user-create") {
+      if (user.role !== "owner") {
+        return NextResponse.json({ error: "Only the Institute Owner can create accounts." }, { status: 403 });
+      }
+      const name = sanitizeText(String(body.name ?? ""));
+      const email = String(body.email ?? "").trim().toLowerCase();
+      const phone = sanitizeText(String(body.phone ?? ""));
+      const password = String(body.password ?? "");
+      const role = String(body.role ?? "teacher");
+      if (name.length < 2 || !email.includes("@") || password.length < 8) {
+        return NextResponse.json(
+          { error: "Provide a valid name, email, and password (8+ characters)." },
+          { status: 400 }
+        );
+      }
+      if (!["owner", "manager", "teacher", "student"].includes(role)) {
+        return NextResponse.json({ error: "Invalid role." }, { status: 400 });
+      }
+      const outcome = mutateDb((db) => {
+        if (db.users.some((u) => u.email.toLowerCase() === email)) {
+          return { error: "An account with this email already exists." as const };
+        }
+        const colors: Record<string, string> = {
+          owner: "#635BFF",
+          manager: "#8B5CF6",
+          teacher: "#22C7A9",
+          student: "#3B82F6",
+        };
+        const created = {
+          id: makeId("usr"),
+          instituteId: db.institute.id,
+          name,
+          email,
+          phone,
+          passwordHash: hashPassword(password),
+          role: role as "owner" | "manager" | "teacher" | "student",
+          avatarColor: colors[role] ?? "#635BFF",
+          status: "active" as const,
+          emailVerified: true,
+          createdAt: new Date().toISOString(),
+          lastLoginAt: new Date().toISOString(),
+        };
+        db.users.push(created);
+        logActivity(db, {
+          actorName: user.name,
+          actorRole: user.role,
+          category: "system",
+          title: "Account created",
+          description: `Added ${name} (${role}) to the institute portal.`,
+        });
+        const safe = { ...created } as Partial<typeof created>;
+        delete safe.passwordHash;
+        return { user: safe };
+      });
+      if ("error" in outcome) {
+        return NextResponse.json({ error: outcome.error }, { status: 409 });
+      }
+      return NextResponse.json({ user: outcome.user }, { status: 201 });
+    }
+
     return NextResponse.json({ error: "Unsupported resource" }, { status: 400 });
   } catch {
     return NextResponse.json({ error: "Operation failed" }, { status: 500 });
@@ -266,6 +327,8 @@ export async function PATCH(req: Request) {
           ...(body.tagline ? { tagline: sanitizeText(String(body.tagline)) } : {}),
           ...(body.email ? { email: sanitizeText(String(body.email)) } : {}),
           ...(body.phone ? { phone: sanitizeText(String(body.phone)) } : {}),
+          ...(body.logoText ? { logoText: sanitizeText(String(body.logoText)).slice(0, 4).toUpperCase() } : {}),
+          ...(body.gstNumber !== undefined ? { gstNumber: sanitizeText(String(body.gstNumber)) } : {}),
           ...(body.address ? { address: sanitizeText(String(body.address)) } : {}),
           ...(body.city ? { city: sanitizeText(String(body.city)) } : {}),
           ...(body.state ? { state: sanitizeText(String(body.state)) } : {}),
@@ -305,6 +368,22 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ ok: true });
     }
 
+    if (resource === "user-status" && body.id && body.status) {
+      if (user.role !== "owner") {
+        return NextResponse.json({ error: "Owner permission required" }, { status: 403 });
+      }
+      if (body.id === user.id) {
+        return NextResponse.json({ error: "You cannot deactivate your own account." }, { status: 400 });
+      }
+      mutateDb((db) => {
+        const acc = db.users.find((u) => u.id === body.id);
+        if (acc && ["active", "inactive"].includes(body.status)) {
+          acc.status = body.status;
+        }
+      });
+      return NextResponse.json({ ok: true });
+    }
+
     return NextResponse.json({ error: "Unsupported update" }, { status: 400 });
   } catch {
     return NextResponse.json({ error: "Update failed" }, { status: 500 });
@@ -320,6 +399,14 @@ export async function DELETE(req: Request) {
   if (!resource || !id) return NextResponse.json({ error: "Missing resource or id" }, { status: 400 });
   if (auth.user.role === "student") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
+  if (resource === "user") {
+    if (auth.user.role !== "owner") return NextResponse.json({ error: "Owner permission required" }, { status: 403 });
+    if (id === auth.user.id) return NextResponse.json({ error: "You cannot delete your own account." }, { status: 400 });
+    mutateDb((db) => {
+      db.users = db.users.filter((u) => u.id !== id);
+    });
+    return NextResponse.json({ ok: true });
+  }
   mutateDb((db) => {
     if (resource === "materials") db.materials = db.materials.filter((m) => m.id !== id);
     if (resource === "timetable") db.timetable = db.timetable.filter((t) => t.id !== id);

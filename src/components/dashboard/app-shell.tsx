@@ -304,13 +304,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="shrink-0 border-t border-border p-3">
         {!(collapsed && !isMobile) && appMode === "demo" && (
-          <div className="mb-2.5 rounded-xl border border-amber-500/25 bg-amber-500/8 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-200">
+          <div className="mb-2.5 rounded-xl border border-primary/20 bg-primary/8 px-3 py-2 text-[11px] text-primary dark:text-[#C7D2FE]">
             <div className="flex items-center gap-1.5 font-semibold">
               <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Demo Mode Active
+              Local Private Mode
             </div>
             <p className="mt-0.5 text-[10px] opacity-85">
-              Illustrative data saved locally.
+              Connect Supabase anytime for cloud sync.
             </p>
           </div>
         )}
@@ -547,7 +547,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {appMode === "demo" && (
                     <div className="border-t border-border py-1">
                       <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        Switch Demo Role
+                        Switch Role View
                       </div>
                       {(["owner", "manager", "teacher", "student"] as UserRole[]).map((r) => (
                         <DropdownMenu.Item
