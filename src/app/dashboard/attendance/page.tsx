@@ -359,7 +359,7 @@ export default function AttendancePage() {
                             <span className="font-semibold text-foreground">{r.name}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-mono text-muted-foreground">{r.studentCode}</td>
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-muted-foreground">{r.studentCode}</td>
                         <td className="px-4 py-3 tabular-nums font-medium">{r.attendanceRate}%</td>
                         <td className="px-4 py-3">
                           <div className="inline-flex flex-wrap gap-1">

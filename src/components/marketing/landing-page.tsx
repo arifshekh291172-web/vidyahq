@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { toast } from "sonner";
 import {
   ArrowRight,
@@ -204,6 +204,12 @@ const PREVIEW_TABS = [
 
 export function LandingPage() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const { scrollYProgress } = useScroll();
+  const scrollBarScale = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    restDelta: 0.001,
+  });
   const [annual, setAnnual] = React.useState(true);
   const [previewTab, setPreviewTab] = React.useState<(typeof PREVIEW_TABS)[number]["id"]>("admin");
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
@@ -293,6 +299,11 @@ export function LandingPage() {
     <div className="min-h-screen bg-background text-foreground">
       {/* Sticky glass navigation */}
       <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/90 backdrop-blur-md supports-[backdrop-filter]:bg-surface/82">
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: scrollBarScale }}
+          className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#635BFF] via-[#8B5CF6] to-[#22C7A9]"
+        />
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="shrink-0 rounded-lg">
             <VidyaHQLogo />
@@ -373,7 +384,7 @@ export function LandingPage() {
 
       <main id="main-content">
         {/* HERO SECTION */}
-        <section className="relative overflow-hidden vhq-grid-bg">
+        <section className="relative overflow-hidden vhq-grid-bg vhq-aurora">
           <FloatingOrb
             duration={11}
             className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#635BFF]/18 blur-3xl sm:h-96 sm:w-96"
@@ -551,7 +562,7 @@ export function LandingPage() {
               ))}
             </div>
 
-            <div className="mt-8 overflow-hidden rounded-3xl border border-border bg-surface p-5 shadow-[var(--vhq-shadow-md)] sm:p-10">
+            <div className="relative mt-8 overflow-hidden rounded-3xl border border-white/70 bg-surface/92 p-5 shadow-[0_24px_70px_-22px_rgba(99,91,255,0.22),0_1px_0_rgba(255,255,255,0.85)_inset] backdrop-blur-xl sm:p-10 dark:border-[#2C3758] dark:bg-surface/90 dark:shadow-[0_24px_70px_-22px_rgba(0,0,0,0.72),0_1px_0_rgba(255,255,255,0.08)_inset]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activePreview.id}
@@ -720,13 +731,15 @@ export function LandingPage() {
 
           <Reveal className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {pricing.map((tier) => (
-              <div
+              <motion.div
                 key={tier.name}
+                whileHover={{ y: -5 }}
+                transition={{ type: "spring", stiffness: 320, damping: 24 }}
                 className={cn(
-                  "relative flex flex-col rounded-2xl border p-7 transition-all",
+                  "relative flex flex-col rounded-2xl border p-7 backdrop-blur-md transition-shadow",
                   tier.popular
-                    ? "border-primary bg-surface shadow-[var(--vhq-shadow-lg)] ring-1 ring-primary/20"
-                    : "border-border bg-surface shadow-[var(--vhq-shadow-sm)]"
+                    ? "border-primary/60 bg-gradient-to-b from-primary/[0.06] via-surface to-surface shadow-[0_24px_60px_-20px_rgba(99,91,255,0.34),0_1px_0_rgba(255,255,255,0.9)_inset] ring-1 ring-primary/25 dark:from-primary/[0.14] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75),0_1px_0_rgba(255,255,255,0.1)_inset]"
+                    : "border-border bg-surface/95 shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,var(--vhq-shadow-sm)] dark:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,var(--vhq-shadow-sm)]"
                 )}
               >
                 {tier.popular && (
@@ -761,7 +774,7 @@ export function LandingPage() {
                     {tier.price === "Custom" ? "Talk to Sales" : "Start Free Trial"}
                   </Link>
                 </Button>
-              </div>
+              </motion.div>
             ))}
           </Reveal>
         </section>

@@ -563,10 +563,14 @@ function MetricCard({
   tone?: keyof typeof TONE_MAP;
 }) {
   return (
-    <Card interactive className="p-5">
+    <Card interactive className="group overflow-hidden p-5">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary/45 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+      />
       <div className="flex items-start justify-between gap-2">
         <span className="text-xs font-medium text-muted-foreground">{label}</span>
-        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", TONE_MAP[tone])}>
+        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-xs ring-1 ring-inset ring-black/5 transition-transform duration-200 group-hover:scale-105 dark:ring-white/10", TONE_MAP[tone])}>
           <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
         </span>
       </div>

@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-gradient-to-b from-[#6C65FF] to-[#564DF7] text-white shadow-[0_1px_2px_rgba(99,91,255,0.28),0_4px_12px_-2px_rgba(99,91,255,0.34)] hover:brightness-[1.06] border border-[#5148f0]/40 dark:from-[#7A73FF] dark:to-[#635BFF]",
+          "vhq-cta-sheen bg-gradient-to-b from-[#726BFF] via-[#635BFF] to-[#5249F4] text-white shadow-[0_1px_0_rgba(255,255,255,0.34)_inset,0_2px_4px_rgba(99,91,255,0.28),0_8px_20px_-4px_rgba(99,91,255,0.42)] hover:brightness-[1.07] hover:shadow-[0_1px_0_rgba(255,255,255,0.4)_inset,0_10px_26px_-4px_rgba(99,91,255,0.5)] border border-[#4D44EB]/45 dark:from-[#8079FF] dark:via-[#6C64FF] dark:to-[#5A52F2]",
         secondary:
           "bg-[#F1F3FA] text-foreground hover:bg-[#E6EAF5] border border-border dark:bg-[#1E2740] dark:hover:bg-[#263252]",
         outline:

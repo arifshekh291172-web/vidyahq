@@ -268,7 +268,7 @@ export default function FeesPage() {
             )}
           </Tabs.List>
 
-          <Select aria-label="Filter invoices by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-44">
+          <Select id="fees-status-filter" name="statusFilter" aria-label="Filter invoices by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-44">
             <option value="all">All Statuses</option>
             <option value="paid">Paid</option>
             <option value="partial">Partial</option>
