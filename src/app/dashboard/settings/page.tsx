@@ -357,10 +357,15 @@ export default function SettingsPage() {
               <CardHeader>
                 <CardTitle>Live Email Delivery & Diagnostics</CardTitle>
                 <CardDescription>
-                  No simulated emails. Verify SMTP (Gmail App Password) or Resend API and send a real test message.
+                  No simulated emails. Uses HTTPS port-443 providers first (Gmail Apps Script relay, Brevo, or Resend) so Render Free Tier never hits SMTP timeouts, with SMTP fallback locally.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
+                <div className="rounded-xl border border-border bg-background/60 p-3 text-[11px] leading-relaxed text-muted-foreground">
+                  <strong className="text-foreground">Render Free Tier note:</strong> Outbound SMTP ports (25/465/587) are blocked on Render Free Web Services. Set{" "}
+                  <code className="font-mono">GMAIL_RELAY_URL</code> (+ <code className="font-mono">GMAIL_RELAY_SECRET</code>),{" "}
+                  <code className="font-mono">BREVO_API_KEY</code> (300/day free), or <code className="font-mono">RESEND_API_KEY</code> for instant HTTPS delivery.
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button type="button" size="sm" variant="outline" disabled={diagBusy} onClick={runEmailVerify}>
                     {diagBusy ? "Checking..." : "Verify Connection"}

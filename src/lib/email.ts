@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import nodemailer from "nodemailer";
 
-export type EmailProviderName = "resend" | "smtp" | "none";
+export type EmailProviderName = "resend" | "brevo" | "gmail_relay" | "smtp" | "none";
 
 export interface EmailProviderStatus {
   configured: boolean;
@@ -56,19 +56,66 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
+function isConsumerMailDomain(addr: string): boolean {
+  const emailPart = addr.match(/<([^>]+)>/)?.[1] ?? addr;
+  return /@(gmail|googlemail|yahoo|outlook|hotmail|live|icloud)\.com$/i.test(emailPart.trim());
+}
+
+function formatFromParts(from: string, fallbackName: string): { name: string; email: string } {
+  const match = from.match(/^\s*"?([^"<]+?)"?\s*<([^>]+)>\s*$/);
+  if (match) {
+    return { name: match[1].trim() || fallbackName, email: match[2].trim() };
+  }
+  return { name: fallbackName, email: from.trim() };
+}
+
+function isSmtpTimeoutError(message: string): boolean {
+  return /timeout|timed out|etimedout|esocket|econnrefused|ehostunreach/i.test(message);
+}
+
+function smtpHintSuffix(message: string): string {
+  if (!isSmtpTimeoutError(message)) return "";
+  return " — Render Free Tier blocks outbound SMTP ports (25/465/587). Use a free HTTPS port-443 provider instead: GMAIL_RELAY_URL (Google Apps Script), BREVO_API_KEY (300 emails/day free), or RESEND_API_KEY.";
+}
+
 export function getEmailProviderStatus(): EmailProviderStatus {
   const resendKey = process.env.RESEND_API_KEY?.trim();
+  const resendFrom = process.env.RESEND_FROM?.trim();
+  const brevoKey = process.env.BREVO_API_KEY?.trim();
+  const gmailRelayUrl = process.env.GMAIL_RELAY_URL?.trim();
   const smtpHost = process.env.SMTP_HOST?.trim();
   const smtpPort = Number(process.env.SMTP_PORT || 465);
   const smtpUser = process.env.SMTP_USER?.trim();
   const smtpPass = process.env.SMTP_PASS?.replace(/\s+/g, "");
   const envFrom = process.env.EMAIL_FROM?.trim();
 
+  // Prioritize HTTPS port-443 transports first so Render Free Tier works with zero SMTP timeouts.
   if (resendKey) {
+    const chosenFrom =
+      resendFrom ||
+      (envFrom && !isConsumerMailDomain(envFrom) ? envFrom : "VidyaHQ <onboarding@resend.dev>");
     return {
       configured: true,
       provider: "resend",
-      from: envFrom || "VidyaHQ <onboarding@resend.dev>",
+      from: chosenFrom,
+      missingKeys: [],
+    };
+  }
+
+  if (brevoKey) {
+    return {
+      configured: true,
+      provider: "brevo",
+      from: envFrom || smtpUser || "arifshekh291172@gmail.com",
+      missingKeys: [],
+    };
+  }
+
+  if (gmailRelayUrl && gmailRelayUrl.startsWith("https://")) {
+    return {
+      configured: true,
+      provider: "gmail_relay",
+      from: envFrom || smtpUser || "arifshekh291172@gmail.com",
       missingKeys: [],
     };
   }
@@ -89,8 +136,10 @@ export function getEmailProviderStatus(): EmailProviderStatus {
     provider: "none",
     from: envFrom || "",
     missingKeys: [
-      "Either RESEND_API_KEY + EMAIL_FROM",
-      "Or SMTP_HOST + SMTP_PORT + SMTP_USER + SMTP_PASS",
+      "GMAIL_RELAY_URL (+ optional GMAIL_RELAY_SECRET) — Free HTTPS Gmail relay for Render",
+      "OR BREVO_API_KEY + EMAIL_FROM — Free 300 emails/day over HTTPS",
+      "OR RESEND_API_KEY — Free HTTPS API (custom domain needed for arbitrary recipients)",
+      "OR SMTP_HOST + SMTP_PORT + SMTP_USER + SMTP_PASS — Works locally / Render Paid only",
     ],
   };
 }
@@ -131,8 +180,80 @@ export async function verifyEmailConnection(): Promise<{
       ok: false,
       provider: "none",
       detail:
-        "No email provider configured. Set either RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS (e.g. Gmail App Password).",
+        "No email provider configured. For Render Free Tier (HTTPS port 443), set GMAIL_RELAY_URL, BREVO_API_KEY, or RESEND_API_KEY. SMTP only works locally or on paid tiers.",
     };
+  }
+
+  if (status.provider === "gmail_relay") {
+    const relayUrl = process.env.GMAIL_RELAY_URL?.trim() ?? "";
+    const relaySecret = process.env.GMAIL_RELAY_SECRET?.trim() ?? "";
+    try {
+      const res = await fetch(relayUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        redirect: "follow",
+        body: JSON.stringify({ action: "ping", secret: relaySecret }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const text = await res.text();
+      let json: { ok?: boolean; email?: string; error?: string } = {};
+      try {
+        json = JSON.parse(text);
+      } catch {
+        return {
+          ok: false,
+          provider: "gmail_relay",
+          detail: `Gmail relay returned non-JSON (HTTP ${res.status}). Ensure Apps Script is deployed as Web App with access set to "Anyone".`,
+        };
+      }
+      if (!res.ok || !json.ok) {
+        return {
+          ok: false,
+          provider: "gmail_relay",
+          detail: json.error || `Gmail relay rejected ping (HTTP ${res.status}).`,
+        };
+      }
+      return {
+        ok: true,
+        provider: "gmail_relay",
+        detail: `Gmail Apps Script HTTPS relay verified${json.email ? ` (${json.email})` : ""}.`,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        provider: "gmail_relay",
+        detail: err instanceof Error ? err.message : "Gmail relay verification failed.",
+      };
+    }
+  }
+
+  if (status.provider === "brevo") {
+    try {
+      const res = await fetch("https://api.brevo.com/v3/account", {
+        headers: { "api-key": process.env.BREVO_API_KEY?.trim() ?? "" },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        return {
+          ok: false,
+          provider: "brevo",
+          detail: `Brevo rejected API key (HTTP ${res.status}): ${text.slice(0, 180)}`,
+        };
+      }
+      const data = (await res.json().catch(() => ({}))) as { email?: string };
+      return {
+        ok: true,
+        provider: "brevo",
+        detail: `Brevo HTTPS API verified${data.email ? ` (${data.email})` : ""}.`,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        provider: "brevo",
+        detail: err instanceof Error ? err.message : "Brevo verification failed.",
+      };
+    }
   }
 
   if (status.provider === "smtp") {
@@ -145,10 +266,11 @@ export async function verifyEmailConnection(): Promise<{
         detail: `SMTP handshake succeeded (${status.host}:${status.port}).`,
       };
     } catch (err) {
+      const msg = err instanceof Error ? err.message : "SMTP verification failed.";
       return {
         ok: false,
         provider: "smtp",
-        detail: err instanceof Error ? err.message : "SMTP verification failed.",
+        detail: `${msg}${smtpHintSuffix(msg)}`,
       };
     }
   }
@@ -156,7 +278,8 @@ export async function verifyEmailConnection(): Promise<{
   // Resend API key reachability check via GET /domains (read-only)
   try {
     const res = await fetch("https://api.resend.com/domains", {
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY?.trim()}` },
+      signal: AbortSignal.timeout(12000),
     });
     if (!res.ok) {
       const text = await res.text();
@@ -169,7 +292,7 @@ export async function verifyEmailConnection(): Promise<{
     return {
       ok: true,
       provider: "resend",
-      detail: "Resend API key verified and reachable.",
+      detail: `Resend API key verified (sender: ${status.from}).`,
     };
   } catch (err) {
     return {
@@ -194,16 +317,121 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       ok: false,
       provider: "none",
       error:
-        "Email service is not configured yet. Add RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS (Gmail App Password works free) in environment variables.",
+        "Email service is not configured yet. On Render Free Tier, configure GMAIL_RELAY_URL, BREVO_API_KEY, or RESEND_API_KEY (HTTPS port 443).",
     };
   }
 
+  if (status.provider === "gmail_relay") {
+    const relayUrl = process.env.GMAIL_RELAY_URL?.trim() ?? "";
+    const relaySecret = process.env.GMAIL_RELAY_SECRET?.trim() ?? "";
+    try {
+      const res = await fetch(relayUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        redirect: "follow",
+        body: JSON.stringify({
+          action: "send",
+          secret: relaySecret,
+          to: cleanRecipients.length === 1 ? cleanRecipients[0] : status.from,
+          bcc: cleanRecipients.length > 1 ? cleanRecipients : undefined,
+          subject: input.subject,
+          html: input.html,
+          text: input.text,
+          replyTo: input.replyTo,
+          senderName: "VidyaHQ",
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const text = await res.text();
+      let json: { ok?: boolean; messageId?: string; error?: string } = {};
+      try {
+        json = JSON.parse(text);
+      } catch {
+        return {
+          ok: false,
+          provider: "gmail_relay",
+          error: `Gmail relay returned non-JSON (HTTP ${res.status}). Check Apps Script Web App access is set to "Anyone".`,
+        };
+      }
+      if (!res.ok || !json.ok) {
+        return {
+          ok: false,
+          provider: "gmail_relay",
+          error: json.error || `Gmail relay failed (HTTP ${res.status}).`,
+        };
+      }
+      return {
+        ok: true,
+        provider: "gmail_relay",
+        messageId: json.messageId ?? "apps-script",
+        accepted: cleanRecipients,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        provider: "gmail_relay",
+        error: err instanceof Error ? err.message : "Failed to call Gmail Apps Script relay.",
+      };
+    }
+  }
+
+  if (status.provider === "brevo") {
+    try {
+      const sender = formatFromParts(status.from, "VidyaHQ");
+      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "api-key": process.env.BREVO_API_KEY?.trim() ?? "",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sender,
+          to:
+            cleanRecipients.length === 1
+              ? [{ email: cleanRecipients[0] }]
+              : [{ email: sender.email }],
+          ...(cleanRecipients.length > 1
+            ? { bcc: cleanRecipients.map((email) => ({ email })) }
+            : {}),
+          subject: input.subject,
+          htmlContent: input.html,
+          textContent: input.text,
+          ...(input.replyTo ? { replyTo: { email: input.replyTo } } : {}),
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const json = (await res.json().catch(() => ({}))) as { messageId?: string; message?: string };
+      if (!res.ok) {
+        return {
+          ok: false,
+          provider: "brevo",
+          error: json.message || `Brevo returned HTTP ${res.status}`,
+        };
+      }
+      return {
+        ok: true,
+        provider: "brevo",
+        messageId: json.messageId,
+        accepted: cleanRecipients,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        provider: "brevo",
+        error: err instanceof Error ? err.message : "Failed to call Brevo API.",
+      };
+    }
+  }
+
   if (status.provider === "resend") {
+    const envFrom = process.env.EMAIL_FROM?.trim();
+    const effectiveReplyTo =
+      input.replyTo || (envFrom && isConsumerMailDomain(envFrom) ? formatFromParts(envFrom, "VidyaHQ").email : undefined);
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          Authorization: `Bearer ${process.env.RESEND_API_KEY?.trim()}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -212,8 +440,9 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
           subject: input.subject,
           html: input.html,
           text: input.text,
-          ...(input.replyTo ? { reply_to: input.replyTo } : {}),
+          ...(effectiveReplyTo ? { reply_to: effectiveReplyTo } : {}),
         }),
+        signal: AbortSignal.timeout(15000),
       });
       const json = (await res.json().catch(() => ({}))) as { id?: string; message?: string; error?: { message?: string } };
       if (!res.ok) {
@@ -256,10 +485,11 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       accepted: info.accepted.map(String),
     };
   } catch (err) {
+    const msg = err instanceof Error ? err.message : "SMTP send failed.";
     return {
       ok: false,
       provider: "smtp",
-      error: err instanceof Error ? err.message : "SMTP send failed.",
+      error: `${msg}${smtpHintSuffix(msg)}`,
     };
   }
 }

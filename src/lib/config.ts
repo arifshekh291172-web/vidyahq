@@ -24,7 +24,9 @@ export function isPaymentGatewayConfigured(): boolean {
 
 export function getCommunicationProviderStatus() {
   const emailConfigured = Boolean(
-    process.env.RESEND_API_KEY ||
+    process.env.RESEND_API_KEY?.trim() ||
+      process.env.BREVO_API_KEY?.trim() ||
+      (process.env.GMAIL_RELAY_URL?.trim()?.startsWith("https://")) ||
       (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
   );
   return {

@@ -31,20 +31,37 @@ export async function POST(req: Request) {
       if (!parsed.success) {
         return NextResponse.json({ error: parsed.error.issues[0]?.message }, { status: 400 });
       }
+      const email = parsed.data.email.trim().toLowerCase();
+      const db = readDb();
+      const user = db.users.find((u) => u.email.toLowerCase() === email);
+      if (!user) {
+        return NextResponse.json(
+          {
+            error: "Invalid email address. Only registered institute email addresses can receive an OTP.",
+          },
+          { status: 404 }
+        );
+      }
+      if (user.status !== "active") {
+        return NextResponse.json(
+          {
+            error: "This account is inactive or disabled. Contact the institute owner.",
+          },
+          { status: 403 }
+        );
+      }
+
       const emailStatus = getEmailProviderStatus();
       if (!emailStatus.configured) {
         return NextResponse.json(
           {
             error:
-              "Email provider is not configured. Add RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS in environment variables.",
+              "Email provider is not configured. Configure GMAIL_RELAY_URL, BREVO_API_KEY, RESEND_API_KEY, or SMTP credentials in environment variables.",
           },
           { status: 503 }
         );
       }
 
-      const email = parsed.data.email.trim().toLowerCase();
-      const db = readDb();
-      const user = db.users.find((u) => u.email.toLowerCase() === email);
       const otp = generateSixDigitOtp();
       const tokenHash = hashAuthToken(`${email}:${otp}`);
 
@@ -56,7 +73,7 @@ export async function POST(req: Request) {
         draft.authTokens.push({
           id: makeId("otp"),
           email,
-          userId: user?.id ?? "guest",
+          userId: user.id,
           kind: "otp",
           tokenHash,
           attempts: 0,
@@ -65,7 +82,7 @@ export async function POST(req: Request) {
         });
       });
 
-      const tpl = buildOtpEmail(db.institute.name, user?.name ?? "there", otp);
+      const tpl = buildOtpEmail(db.institute.name, user.name, otp);
       const sent = await sendEmail({ to: email, ...tpl });
 
       if (!sent.ok) {
@@ -79,7 +96,7 @@ export async function POST(req: Request) {
         ok: true,
         provider: sent.provider,
         messageId: sent.messageId,
-        message: "6-digit OTP sent to your email. Valid for 10 minutes.",
+        message: "6-digit OTP sent to your registered email. Valid for 10 minutes.",
       });
     }
 
@@ -91,6 +108,19 @@ export async function POST(req: Request) {
     const expectedHash = hashAuthToken(`${email}:${parsed.data.code}`);
 
     const outcome = mutateDb((db) => {
+      const user = db.users.find((u) => u.email.toLowerCase() === email);
+      if (!user) {
+        return {
+          error: "Invalid email address. Only registered institute email addresses can verify an OTP.",
+          status: 404 as const,
+        };
+      }
+      if (user.status !== "active") {
+        return {
+          error: "This account is inactive or disabled. Contact the institute owner.",
+          status: 403 as const,
+        };
+      }
       db.authTokens ??= [];
       const record = db.authTokens.find(
         (t) => t.email === email && t.kind === "otp" && !t.usedAt
@@ -115,8 +145,7 @@ export async function POST(req: Request) {
       }
 
       record.usedAt = new Date().toISOString();
-      const user = db.users.find((u) => u.id === record.userId);
-      if (user) user.emailVerified = true;
+      user.emailVerified = true;
       return { ok: true, status: 200 as const };
     });
 

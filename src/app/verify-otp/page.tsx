@@ -76,7 +76,7 @@ export default function VerifyOtpPage() {
   return (
     <AuthShell
       title="Email OTP verification"
-      subtitle="Receive a cryptographically random 6-digit code in your inbox."
+      subtitle="Enter your registered institute email to receive a 6-digit verification code."
     >
       {step === "request" ? (
         <form onSubmit={handleSendOtp} className="space-y-4">

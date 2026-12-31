@@ -100,7 +100,7 @@ export default function CommunicationPage() {
       {/* Integration readiness cards */}
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { label: "Email (Resend / SMTP)", ready: providers.email, icon: Mail, missing: "Not Configured" },
+          { label: "Email (HTTPS / SMTP)", ready: providers.email, icon: Mail, missing: "Not Configured" },
           { label: "SMS (Twilio)", ready: providers.sms, icon: Smartphone, missing: "Not Configured" },
           { label: "WhatsApp Business API", ready: providers.whatsapp, icon: MessageSquare, missing: "Not Configured" },
         ].map((ch) => (
