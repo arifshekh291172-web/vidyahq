@@ -9,7 +9,13 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/login", "/ads.txt", "/google30dd34e798d48329.html"],
+        allow: [
+          "/",
+          "/login",
+          "/ads.txt",
+          "/google30dd34e798d48329.html",
+          "/google1a9431236dab5002.html",
+        ],
         disallow: ["/dashboard/", "/api/"],
       },
     ],
