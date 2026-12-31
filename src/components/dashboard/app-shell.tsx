@@ -330,7 +330,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-clip bg-background text-foreground">
       {/* Desktop sidebar */}
       <aside
         className={cn(
@@ -583,14 +583,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Page content */}
         <main
           id="main-content"
-          className="flex-1 px-3.5 py-5 pb-28 sm:px-6 sm:py-6 lg:px-8 lg:pb-10"
+          className="w-full min-w-0 flex-1 px-3.5 py-5 pb-28 sm:px-6 sm:py-6 lg:px-8 lg:pb-10"
         >
           <motion.div
             key={pathname}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto max-w-[1440px]"
+            className="mx-auto w-full min-w-0 max-w-[1440px]"
           >
             {canAccessRoute(user.role, pathname) ? (
               children
@@ -615,7 +615,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile bottom navigation bar */}
       <nav
         aria-label="Mobile navigation"
-        className="no-print safe-bottom fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border glass-panel px-1 pt-1.5 lg:hidden"
+        className="no-print safe-bottom fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border bg-surface/95 backdrop-blur-md px-1 pt-1.5 shadow-[0_-4px_20px_-8px_rgba(23,32,51,0.12)] lg:hidden"
       >
         {mobileBottomItems.map((item) => {
           const Icon = ICON_MAP[item.icon] ?? LayoutDashboard;

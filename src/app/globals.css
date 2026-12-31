@@ -94,6 +94,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -103,6 +105,7 @@ body {
   color: var(--vhq-text);
   font-family: var(--font-sans);
   overflow-x: clip;
+  max-width: 100%;
 }
 
 /* Accessible focus rings */
@@ -166,9 +169,11 @@ body {
 
 /* Responsive table wrapper (accessible scroll container) */
 .vhq-table-scroll {
+  width: 100%;
+  max-inline-size: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  max-inline-size: 100%;
+  overscroll-behavior-x: contain;
   container-type: inline-size;
 }
 

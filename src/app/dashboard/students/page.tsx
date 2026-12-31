@@ -242,6 +242,8 @@ export default function StudentsPage() {
         id: "select",
         header: () => (
           <input
+            id="stu-select-all"
+            name="selectAllStudents"
             type="checkbox"
             aria-label="Select all visible students"
             checked={rows.length > 0 && selectedIds.size === rows.length}
@@ -254,6 +256,8 @@ export default function StudentsPage() {
         ),
         cell: ({ row }) => (
           <input
+            id={`stu-select-${row.original.id}`}
+            name={`select-${row.original.id}`}
             type="checkbox"
             aria-label={`Select ${row.original.name}`}
             checked={selectedIds.has(row.original.id)}
@@ -289,7 +293,7 @@ export default function StudentsPage() {
       {
         accessorKey: "studentCode",
         header: "Student ID",
-        cell: ({ row }) => <span className="font-mono text-xs text-muted-foreground">{row.original.studentCode}</span>,
+        cell: ({ row }) => <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">{row.original.studentCode}</span>,
       },
       {
         accessorKey: "batchName",
@@ -352,7 +356,7 @@ export default function StudentsPage() {
       },
       {
         id: "actions",
-        header: () => <span className="sr-only">Actions</span>,
+        header: () => <span className="block text-right">Actions</span>,
         cell: ({ row }) => (
           <div className="flex items-center justify-end gap-1">
             <Button variant="ghost" size="icon" className="h-8 w-8" asChild aria-label={`View ${row.original.name}`}>
@@ -422,6 +426,8 @@ export default function StudentsPage() {
             <div className="relative md:col-span-5">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
+                id="students-search"
+                name="studentsSearch"
                 type="search"
                 aria-label="Search students"
                 value={search}
@@ -431,7 +437,7 @@ export default function StudentsPage() {
               />
             </div>
             <div className="md:col-span-3">
-              <Select aria-label="Filter by batch" value={batchFilter} onChange={(e) => setBatchFilter(e.target.value)}>
+              <Select id="students-batch-filter" name="batchFilter" aria-label="Filter by batch" value={batchFilter} onChange={(e) => setBatchFilter(e.target.value)}>
                 <option value="all">All Batches</option>
                 {batches.map((b) => (
                   <option key={b.id} value={b.id}>{b.name}</option>
@@ -439,7 +445,7 @@ export default function StudentsPage() {
               </Select>
             </div>
             <div className="md:col-span-2">
-              <Select aria-label="Filter by fee status" value={feeFilter} onChange={(e) => setFeeFilter(e.target.value)}>
+              <Select id="students-fee-filter" name="feeFilter" aria-label="Filter by fee status" value={feeFilter} onChange={(e) => setFeeFilter(e.target.value)}>
                 <option value="all">All Fee Status</option>
                 <option value="paid">Paid</option>
                 <option value="partial">Partial</option>
@@ -448,7 +454,7 @@ export default function StudentsPage() {
               </Select>
             </div>
             <div className="md:col-span-2">
-              <Select aria-label="Filter by student status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              <Select id="students-status-filter" name="statusFilter" aria-label="Filter by student status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -498,7 +504,7 @@ export default function StudentsPage() {
       </Card>
 
       {/* Data Table */}
-      <Card className="overflow-hidden">
+      <Card className="w-full min-w-0 overflow-hidden">
         {loading ? (
           <div className="space-y-3 p-5">
             {Array.from({ length: 6 }).map((_, i) => (

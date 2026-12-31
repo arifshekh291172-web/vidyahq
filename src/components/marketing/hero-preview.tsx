@@ -50,16 +50,16 @@ export function HeroDashboardPreview() {
       />
       <div className="overflow-hidden rounded-2xl border border-white/70 bg-surface/95 shadow-[0_28px_80px_-24px_rgba(23,32,51,0.22)] backdrop-blur-xl dark:border-[#2B3759] dark:shadow-[0_28px_80px_-24px_rgba(0,0,0,0.65)]">
         {/* Mock window bar */}
-        <div className="flex items-center justify-between border-b border-border bg-[#F8F9FD] px-4 py-2.5 dark:bg-[#111728]">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-            <span className="ml-2 text-[11px] font-medium text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 border-b border-border bg-[#F8F9FD] px-3.5 py-2.5 sm:px-4 dark:bg-[#111728]">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-400/80" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400/80" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400/80" />
+            <span className="ml-1.5 truncate text-[11px] font-medium text-muted-foreground">
               app.vidyahq.com/dashboard
             </span>
           </div>
-          <span className="rounded-full bg-[#22C7A9]/12 px-2 py-0.5 text-[10px] font-semibold text-[#0F766E] dark:text-[#5EEAD4]">
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#22C7A9]/12 px-2 py-0.5 text-[10px] font-semibold text-[#0F766E] dark:text-[#5EEAD4]">
             Illustrative preview
           </span>
         </div>
